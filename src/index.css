@@ -1,0 +1,318 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="midnight"], [data-theme="midnight"] *));
+
+@theme {
+  --color-ivory: #fdf8f6;
+  --color-wine: #7e1d4b;
+  --color-wine-hover: #65143b;
+  --color-champagne: #d97706;
+  --color-champagne-bright: #f59e0b;
+  --color-sand: #f5ebe0;
+  --color-midnight: #120e16;
+}
+
+@layer base {
+  :root,
+  [data-theme="royal"] {
+    --font-serif: "Playfair Display", Georgia, serif;
+    --font-script: "Caveat", cursive;
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+    --bg-page: #fdf8f6;
+    --bg-surface: #fffdf9;
+    --bg-card: #ffffff;
+    --bg-soft: #f5ebe0;
+    --bg-soft-hover: #eddcc8;
+    --bg-header: rgba(253, 248, 246, 0.92);
+    --bg-footer: #111019;
+    --bg-footer-border: #2b2234;
+    --bg-reveal: #111019;
+    --bg-reveal-card: #1b1422;
+
+    --border-main: #e6d8cc;
+    --border-subtle: #efe2d8;
+    --border-input: #ddd0c4;
+    --border-kraft: #dec8ad;
+
+    --text-main: #1c1619;
+    --text-sub: #5c4d52;
+    --text-muted: #6f5e63;
+    --text-kraft-sub: #6e5239;
+
+    --color-primary: #7e1d4b;
+    --color-primary-hover: #65143b;
+    --color-primary-contrast: #ffffff;
+    --color-primary-text: #7e1d4b;
+    --color-primary-shadow: rgba(126, 29, 75, 0.28);
+
+    --color-accent: #d97706;
+    --color-accent-bright: #f59e0b;
+    --color-accent-text: #9a4d04;
+
+    --paper-dot: rgba(155, 120, 92, 0.09);
+    --kraft-grad-start: rgba(255, 255, 255, 0.48);
+    --kraft-grad-end: rgba(232, 212, 188, 0.32);
+    --line-rule: rgba(126, 29, 75, 0.11);
+    --washi-start: rgba(253, 230, 138, 0.65);
+    --washi-end: rgba(245, 235, 224, 0.78);
+  }
+
+  [data-theme="blush"],
+  [data-theme="sunset"] {
+    --bg-page: #fdf8f6;
+    --bg-surface: #ffffff;
+    --bg-card: #ffffff;
+    --bg-soft: #fce7f3;
+    --bg-soft-hover: #fbcfe8;
+    --bg-header: rgba(253, 248, 246, 0.92);
+    --bg-footer: #111019;
+    --bg-footer-border: #2c2030;
+    --bg-reveal: #111019;
+    --bg-reveal-card: #1c1420;
+
+    --border-main: #f3d0df;
+    --border-subtle: #fbe5ef;
+    --border-input: #e9bfd1;
+    --border-kraft: #efc2d5;
+
+    --text-main: #1c1619;
+    --text-sub: #5c4650;
+    --text-muted: #705864;
+    --text-kraft-sub: #7a2e4d;
+
+    --color-primary: #e11d48;
+    --color-primary-hover: #be123c;
+    --color-primary-contrast: #ffffff;
+    --color-primary-text: #be123c;
+    --color-primary-shadow: rgba(225, 29, 72, 0.28);
+
+    --color-accent: #f43f5e;
+    --color-accent-bright: #fb7185;
+    --color-accent-text: #be123c;
+
+    --paper-dot: rgba(225, 29, 72, 0.085);
+    --kraft-grad-start: rgba(255, 255, 255, 0.55);
+    --kraft-grad-end: rgba(252, 231, 243, 0.45);
+    --line-rule: rgba(225, 29, 72, 0.11);
+    --washi-start: rgba(251, 207, 232, 0.72);
+    --washi-end: rgba(253, 242, 248, 0.85);
+  }
+
+  [data-theme="midnight"] {
+    --bg-page: #0f172a;
+    --bg-surface: #1e293b;
+    --bg-card: #182234;
+    --bg-soft: #26334a;
+    --bg-soft-hover: #334155;
+    --bg-header: rgba(15, 23, 42, 0.92);
+    --bg-footer: #090e1a;
+    --bg-footer-border: #1e293b;
+    --bg-reveal: #0b1120;
+    --bg-reveal-card: #162033;
+
+    --border-main: #334155;
+    --border-subtle: #273449;
+    --border-input: #475569;
+    --border-kraft: #475569;
+
+    --text-main: #f8fafc;
+    --text-sub: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-kraft-sub: #fde68a;
+
+    --color-primary: #fb7185;
+    --color-primary-hover: #f43f5e;
+    --color-primary-contrast: #0f172a;
+    --color-primary-text: #fda4af;
+    --color-primary-shadow: rgba(251, 113, 133, 0.25);
+
+    --color-accent: #fbbf24;
+    --color-accent-bright: #fbbf24;
+    --color-accent-text: #fbbf24;
+
+    --paper-dot: rgba(251, 191, 36, 0.08);
+    --kraft-grad-start: rgba(30, 41, 59, 0.85);
+    --kraft-grad-end: rgba(15, 23, 42, 0.75);
+    --line-rule: rgba(251, 191, 36, 0.14);
+    --washi-start: rgba(251, 191, 36, 0.35);
+    --washi-end: rgba(251, 113, 133, 0.32);
+  }
+
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  @media screen and (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-handwritten {
+  font-family: var(--font-script);
+}
+
+.font-body {
+  font-family: var(--font-sans);
+}
+
+/* Subtle paper grain texture honoring active theme */
+.paper-grain {
+  background-color: var(--bg-page);
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.kraft-paper {
+  background-color: var(--bg-soft);
+  background-image:
+    linear-gradient(135deg, var(--kraft-grad-start) 0%, var(--kraft-grad-end) 100%),
+    radial-gradient(var(--paper-dot) 1px, transparent 0);
+  background-size: 100% 100%, 14px 14px;
+}
+
+.lined-stationery {
+  background-color: var(--bg-surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 31px,
+    var(--line-rule) 31px,
+    var(--line-rule) 32px
+  );
+  background-position: 0 8px;
+}
+
+/* Vibrant Crimson-Pink Graph Grid celebration backdrop */
+.pink-grid-card,
+.atmosphere-crimson-grid {
+  background-color: #be123c;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+}
+
+/* Warm Blush-Peach Glow atmospheric backdrop */
+.atmosphere-blush-peach {
+  background: radial-gradient(circle at 50% 35%, #fff5f0 0%, #ffe6dd 46%, #fad4c8 100%);
+}
+
+/* Deep Starry Plum Bokeh Sky */
+.atmosphere-plum-bokeh {
+  background: radial-gradient(circle at top, #3b1d2e 0%, #241221 50%, #190e1a 100%);
+}
+
+/* Deep Royal Cobalt Sky for Apology */
+.atmosphere-royal-cobalt {
+  background: radial-gradient(circle at center, #1d4ed8 0%, #172554 55%, #0f172a 100%);
+}
+
+/* Soft Sunlit Azure Sky when forgiven */
+.atmosphere-sunlit-sky {
+  background: radial-gradient(circle at top, #e0f2fe 0%, #bae6fd 52%, #eff6ff 100%);
+}
+
+/* Velvet Maroon Museum Atmosphere */
+.atmosphere-rose-velvet {
+  background: radial-gradient(circle at top, #4f132e 0%, #2b0c1c 54%, #150710 100%);
+}
+
+/* Golden-cream sunburst rays behind Heart Tree */
+.sunburst-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 251, 235, 0.42) 0deg 10deg,
+    rgba(254, 215, 170, 0.04) 10deg 22deg
+  );
+  mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 78%);
+}
+
+/* Pleated vertical velvet curtains */
+.velvet-curtain-folds {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(136, 19, 55, 0.92) 0px,
+      rgba(159, 18, 57, 0.96) 14px,
+      rgba(76, 5, 25, 0.98) 28px,
+      rgba(136, 19, 55, 0.92) 42px
+    );
+}
+
+/* Pastel marker highlight strokes */
+.marker-pink {
+  background: linear-gradient(104deg, rgba(251, 207, 232, 0) 0.9%, rgba(251, 207, 232, 0.85) 2.4%, rgba(244, 114, 182, 0.45) 94%, rgba(251, 207, 232, 0) 98%);
+  padding: 0.08em 0.32em;
+  border-radius: 0.35em;
+}
+
+.marker-gold {
+  background: linear-gradient(104deg, rgba(254, 240, 138, 0) 0.9%, rgba(254, 240, 138, 0.9) 2.4%, rgba(251, 191, 36, 0.45) 94%, rgba(254, 240, 138, 0) 98%);
+  padding: 0.08em 0.32em;
+  border-radius: 0.35em;
+}
+
+.marker-peach {
+  background: linear-gradient(104deg, rgba(254, 215, 170, 0) 0.9%, rgba(254, 215, 170, 0.9) 2.4%, rgba(251, 146, 60, 0.38) 94%, rgba(254, 215, 170, 0) 98%);
+  padding: 0.08em 0.32em;
+  border-radius: 0.35em;
+}
+
+/* Vintage airmail border strip */
+.vintage-postcard-border {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #be123c 0,
+    #be123c 10px,
+    #fffdf9 10px,
+    #fffdf9 20px,
+    #1d4ed8 20px,
+    #1d4ed8 30px,
+    #fffdf9 30px,
+    #fffdf9 40px
+  );
+}
+
+/* Translucent masking tape effect */
+.washi-tape {
+  background: linear-gradient(180deg, var(--washi-start) 0%, var(--washi-end) 100%);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(2px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
