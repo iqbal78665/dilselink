@@ -318,12 +318,14 @@ export default function ApologyBuilder({
         {/* STEP 3: Optional Photo */}
         {stepIndex === 2 && (
           <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)]">
-            <img
-              src={photoUrl}
-              alt="Memory"
-              referrerPolicy="no-referrer"
-              className="w-28 h-28 rounded-xl object-cover shrink-0 border border-[var(--border-input)]"
-            />
+            <div className="w-28 h-28 aspect-square rounded-xl overflow-hidden shrink-0 border border-[var(--border-input)]">
+              <img
+                src={photoUrl}
+                alt="Memory"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
             <div className="flex-1 w-full space-y-2.5">
               <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-soft)] hover:bg-[var(--bg-soft-hover)] border border-[var(--border-main)] text-[var(--color-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                 <ImagePlus className="w-4 h-4 text-[var(--color-primary-text)]" aria-hidden="true" />

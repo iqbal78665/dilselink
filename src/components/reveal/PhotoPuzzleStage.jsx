@@ -265,7 +265,7 @@ export default function PhotoPuzzleStage({
               src={photo}
               alt="Original puzzle photo"
               referrerPolicy="no-referrer"
-              className="w-full h-full object-cover opacity-95"
+              className="w-full h-full object-cover object-center opacity-95"
             />
           </div>
         )}

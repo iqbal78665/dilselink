@@ -48,12 +48,19 @@ export default function MemoryGalleryStage({
             transition={{ duration: 0.25 }}
             className="bg-white p-3.5 pb-6 rounded-xl border border-[#e6d6c6] shadow-[0_16px_30px_-10px_rgba(15,23,42,0.28)]"
           >
-            <div className="aspect-square rounded-md overflow-hidden bg-[#f5ebe0] flex items-center justify-center">
+            <div className="relative aspect-square rounded-md overflow-hidden bg-[#f5ebe0]">
+              <img
+                src={current.url}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-cover object-center blur-md scale-110 opacity-30"
+              />
               <img
                 src={current.url}
                 alt={current.caption || 'Shared memory'}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className="relative z-10 w-full h-full object-contain object-center"
               />
             </div>
             <p className="font-handwritten text-2xl text-[#1c1619] mt-3 leading-snug">

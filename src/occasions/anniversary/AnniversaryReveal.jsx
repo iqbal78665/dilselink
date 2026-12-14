@@ -337,7 +337,7 @@ function ThenAndNowStage({ gift, onContinue }) {
               src={nowImg}
               alt="Now"
               referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover object-center"
             />
             <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#120e16]/80 text-white text-[11px] font-semibold">
               Now
@@ -351,7 +351,7 @@ function ThenAndNowStage({ gift, onContinue }) {
                 src={thenImg}
                 alt="Then"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
               <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#fffdf9]/90 text-[#1c1619] text-[11px] font-semibold">
                 Then
@@ -386,12 +386,14 @@ function ThenAndNowStage({ gift, onContinue }) {
                 key={idx}
                 className="rounded-xl bg-[#fff5f0] p-1.5 border border-[#f3d0df] text-center"
               >
-                <img
-                  src={item.url}
-                  alt={item.caption || 'Memory'}
-                  referrerPolicy="no-referrer"
-                  className="w-full aspect-square object-cover rounded-lg"
-                />
+                <div className="aspect-square rounded-lg overflow-hidden">
+                  <img
+                    src={item.url}
+                    alt={item.caption || 'Memory'}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
                 <p className="font-handwritten text-base text-[#1c1619] truncate mt-1">
                   {item.caption || 'Us'}
                 </p>

@@ -539,12 +539,14 @@ function BalloonPopStage({ gift, onComplete }) {
               className="rounded-3xl bg-[#fffdf7]/95 text-[#1c1619] border border-[#f3d0df] p-5 flex flex-col sm:flex-row items-center gap-4 text-left shadow-2xl"
             >
               <div className="w-24 h-24 rounded-xl bg-white p-1.5 border border-[#e6d6c6] shadow-xs shrink-0 rotate-[-2deg]">
-                <img
-                  src={activeReveal.photo.url}
-                  alt={activeReveal.photo.caption || 'Memory'}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover rounded-lg"
-                />
+                <div className="w-full h-full aspect-square rounded-lg overflow-hidden">
+                  <img
+                    src={activeReveal.photo.url}
+                    alt={activeReveal.photo.caption || 'Memory'}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
               </div>
               <div className="space-y-1">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#be123c]">

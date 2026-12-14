@@ -349,12 +349,19 @@ function MuseumGalleryAndNotes({ gift, onContinue }) {
               aria-hidden="true"
             />
             <div className="bg-white p-3.5 pb-5 rounded-xl border border-[#e6d6c6] shadow-md">
-              <div className="aspect-square rounded-md overflow-hidden bg-[#f5ebe0]">
+              <div className="relative aspect-square rounded-md overflow-hidden bg-[#f5ebe0]">
+                <img
+                  src={currentPhoto.url}
+                  alt=""
+                  aria-hidden="true"
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 w-full h-full object-cover object-center blur-md scale-110 opacity-30"
+                />
                 <img
                   src={currentPhoto.url}
                   alt={currentPhoto.caption || 'Museum memory'}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  className="relative z-10 w-full h-full object-contain object-center"
                 />
               </div>
               <p className="font-handwritten text-2xl text-[#1c1619] mt-3 leading-snug">

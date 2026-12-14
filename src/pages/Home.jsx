@@ -92,7 +92,7 @@ function PolaroidMiniPreview({ occasion }) {
       src={occasion.image}
       alt={occasion.cardTitle}
       referrerPolicy="no-referrer"
-      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
     />
   );
 }

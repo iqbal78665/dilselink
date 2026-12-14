@@ -265,12 +265,14 @@ export default function ApologyReveal({ gift, onCreateOwn }) {
 
               {gift?.photos?.[0]?.url && (
                 <div className="max-w-[220px] mx-auto bg-white p-2.5 pb-4 rounded-xl border border-[#e6d8cc] shadow-lg rotate-[-1.5deg] text-center">
-                  <img
-                    src={gift.photos[0].url}
-                    alt={gift.photos[0].caption || 'Us'}
-                    referrerPolicy="no-referrer"
-                    className="w-full aspect-square object-cover rounded-lg"
-                  />
+                  <div className="aspect-square rounded-lg overflow-hidden">
+                    <img
+                      src={gift.photos[0].url}
+                      alt={gift.photos[0].caption || 'Us'}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
                   <p className="font-handwritten text-xl text-[#1c1619] mt-2">
                     {gift.photos[0].caption || 'Us'}
                   </p>

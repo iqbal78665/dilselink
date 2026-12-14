@@ -427,12 +427,14 @@ export default function AnniversaryBuilder({
                 <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
                   Then Photo
                 </p>
-                <img
-                  src={thenPhoto}
-                  alt="Then comparison"
-                  referrerPolicy="no-referrer"
-                  className="w-full aspect-square rounded-xl object-cover"
-                />
+                <div className="w-full aspect-square rounded-xl overflow-hidden">
+                  <img
+                    src={thenPhoto}
+                    alt="Then comparison"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
                 <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-main)] text-xs font-semibold text-[var(--color-primary-text)] inline-flex items-center gap-1.5 cursor-pointer">
                   <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Change Then</span>
@@ -449,12 +451,14 @@ export default function AnniversaryBuilder({
                 <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary-text)]">
                   Now Photo
                 </p>
-                <img
-                  src={nowPhoto}
-                  alt="Now comparison"
-                  referrerPolicy="no-referrer"
-                  className="w-full aspect-square rounded-xl object-cover"
-                />
+                <div className="w-full aspect-square rounded-xl overflow-hidden">
+                  <img
+                    src={nowPhoto}
+                    alt="Now comparison"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
                 <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-main)] text-xs font-semibold text-[var(--color-primary-text)] inline-flex items-center gap-1.5 cursor-pointer">
                   <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Change Now</span>
@@ -496,12 +500,14 @@ export default function AnniversaryBuilder({
                     key={idx}
                     className="flex items-center gap-2.5 p-2 rounded-xl bg-[var(--bg-page)] border border-[var(--border-main)]"
                   >
-                    <img
-                      src={p.url}
-                      alt={p.caption || 'Memory'}
-                      referrerPolicy="no-referrer"
-                      className="w-12 h-12 rounded-lg object-cover shrink-0"
-                    />
+                    <div className="w-12 h-12 aspect-square rounded-lg overflow-hidden shrink-0">
+                      <img
+                        src={p.url}
+                        alt={p.caption || 'Memory'}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-center"
+                      />
+                    </div>
                     <input
                       type="text"
                       maxLength={30}

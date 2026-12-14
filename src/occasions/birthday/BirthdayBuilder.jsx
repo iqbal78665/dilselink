@@ -375,13 +375,13 @@ export default function BirthdayBuilder({
                               [flavor.id]: true,
                             }))
                           }
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
                         <img
                           src={GENERATED_IMAGES.birthday}
                           alt={`${flavor.name} celebration cake`}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover object-center"
                         />
                       )}
 
@@ -489,12 +489,14 @@ export default function BirthdayBuilder({
                   key={idx}
                   className="flex items-center gap-2.5 sm:gap-3 p-3 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)]"
                 >
-                  <img
-                    src={photo.url}
-                    alt={photo.caption || 'Memory'}
-                    referrerPolicy="no-referrer"
-                    className="w-16 h-16 rounded-xl object-cover shrink-0"
-                  />
+                  <div className="w-16 h-16 aspect-square rounded-xl overflow-hidden shrink-0">
+                    <img
+                      src={photo.url}
+                      alt={photo.caption || 'Memory'}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
                   <input
                     type="text"
                     maxLength={40}

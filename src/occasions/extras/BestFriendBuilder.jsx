@@ -402,12 +402,14 @@ export default function BestFriendBuilder({
                   key={idx}
                   className="flex items-center gap-2.5 sm:gap-3 p-2.5 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)]"
                 >
-                  <img
-                    src={p.url}
-                    alt={p.caption || 'Memory'}
-                    referrerPolicy="no-referrer"
-                    className="w-14 h-14 rounded-xl object-cover shrink-0"
-                  />
+                  <div className="w-14 h-14 aspect-square rounded-xl overflow-hidden shrink-0">
+                    <img
+                      src={p.url}
+                      alt={p.caption || 'Memory'}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
                   <input
                     type="text"
                     maxLength={38}

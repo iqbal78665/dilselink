@@ -430,12 +430,14 @@ export default function GirlfriendBuilder({
                         : 'bg-[var(--bg-page)] border-[var(--border-main)]'
                     }`}
                   >
-                    <img
-                      src={photo.url}
-                      alt={photo.caption || 'Memory'}
-                      referrerPolicy="no-referrer"
-                      className="w-14 h-14 rounded-xl object-cover shrink-0"
-                    />
+                    <div className="w-14 h-14 aspect-square rounded-xl overflow-hidden shrink-0">
+                      <img
+                        src={photo.url}
+                        alt={photo.caption || 'Memory'}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-center"
+                      />
+                    </div>
                     <input
                       type="text"
                       maxLength={38}
