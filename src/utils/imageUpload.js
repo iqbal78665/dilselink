@@ -74,7 +74,7 @@ async function getUploadedImageUrl(response) {
     throw new Error(result?.error || 'Could not upload the selected image.');
   }
 
-  const url = result?.url || result?.data?.url;
+  const url = result?.data?.display_url || result?.display_url;
   if (typeof url !== 'string' || !url.startsWith('https://i.ibb.co/')) {
     throw new Error('The image upload service returned an invalid image URL.');
   }

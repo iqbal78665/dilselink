@@ -33,11 +33,15 @@ export default async function handler(req, res) {
       }
     );
     const result = await upstream.json();
-    if (!upstream.ok || result?.success !== true || typeof result?.data?.url !== 'string') {
+    if (
+      !upstream.ok ||
+      result?.success !== true ||
+      typeof result?.data?.display_url !== 'string'
+    ) {
       return res.status(502).json({ error: 'Image hosting could not store the image.' });
     }
 
-    return res.status(200).json({ url: result.data.url });
+    return res.status(200).json({ display_url: result.data.display_url });
   } catch {
     return res.status(502).json({ error: 'Image hosting is currently unavailable.' });
   }

@@ -21,6 +21,26 @@ import {
   QR_CARD_STYLES,
 } from '../../utils/qrCard.js';
 
+function stripInlineMediaFromQrGift(gift) {
+  if (!gift) return gift;
+
+  const isInlineMediaBase64 = (value) =>
+    typeof value === 'string' &&
+    /^data:(?:image|audio)\/[^;,]+;base64,/i.test(value);
+
+  return {
+    ...gift,
+    thenPhoto: isInlineMediaBase64(gift.thenPhoto) ? '' : gift.thenPhoto,
+    nowPhoto: isInlineMediaBase64(gift.nowPhoto) ? '' : gift.nowPhoto,
+    voiceNoteDataUrl: isInlineMediaBase64(gift.voiceNoteDataUrl)
+      ? ''
+      : gift.voiceNoteDataUrl,
+    photos: Array.isArray(gift.photos)
+      ? gift.photos.filter((photo) => !isInlineMediaBase64(photo?.url))
+      : gift.photos,
+  };
+}
+
 function PureScannerQrImage({ value }) {
   const [src, setSrc] = useState('');
   const [error, setError] = useState('');
@@ -274,7 +294,7 @@ export default function ShareGiftModal({
   }, [gift?.id, gift?.occasion]);
 
   const qrTargetUrl = useMemo(
-    () => getQrSafeUrl(gift, shareUrls),
+    () => getQrSafeUrl(stripInlineMediaFromQrGift(gift), shareUrls),
     [gift, shareUrls]
   );
 
