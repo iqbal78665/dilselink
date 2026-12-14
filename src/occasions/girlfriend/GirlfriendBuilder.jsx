@@ -8,12 +8,12 @@ import { GENERATED_IMAGES, getOccasionById } from '../../data/occasions.js';
 import {
   buildShareUrls,
   clearDraft,
-  compressImageFile,
   generateGiftId,
   loadDraft,
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
+import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 const VIBES = [
   'Soft & quiet',
@@ -198,13 +198,13 @@ export default function GirlfriendBuilder({
       const slotsLeft = Math.max(0, 8 - photos.length);
       const compressed = await Promise.all(
         files.slice(0, slotsLeft || 8).map(async (file) => ({
-          url: await compressImageFile(file, 450, 0.65),
+          url: await uploadImageToCloud(file),
           caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 34) || 'Us together',
         }))
       );
       setPhotos((prev) => [...prev, ...compressed].slice(0, 8));
-    } catch {
-      setUploadError('Could not process one of the selected photos.');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected photos.');
     }
     e.target.value = '';
   };

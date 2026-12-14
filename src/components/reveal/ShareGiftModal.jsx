@@ -417,7 +417,7 @@ export default function ShareGiftModal({
         )}
         {qrTargetUrl && (
           <p className="mb-4 text-center text-[11px] text-[var(--text-muted)]">
-            The QR contains your gift text and PIN for cross-device viewing. Use the full link to include uploaded photos and voice notes.
+            The QR includes gift text, PIN, and cloud-hosted photos for cross-device viewing. The full link also includes voice notes.
           </p>
         )}
 

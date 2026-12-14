@@ -8,12 +8,12 @@ import { getOccasionById } from '../../data/occasions.js';
 import {
   buildShareUrls,
   clearDraft,
-  compressImageFile,
   generateGiftId,
   loadDraft,
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
+import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 export const RING_STYLES = [
   {
@@ -182,13 +182,13 @@ export default function ProposalBuilder({
       const slotsLeft = Math.max(0, 4 - photos.length);
       const compressed = await Promise.all(
         files.slice(0, slotsLeft || 4).map(async (file) => ({
-          url: await compressImageFile(file, 450, 0.65),
+          url: await uploadImageToCloud(file),
           caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 32) || 'Us',
         }))
       );
       setPhotos((prev) => [...prev, ...compressed].slice(0, 4));
-    } catch {
-      setUploadError('Could not process selected photo.');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected photo.');
     }
     e.target.value = '';
   };

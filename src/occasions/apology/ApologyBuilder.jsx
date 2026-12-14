@@ -8,12 +8,12 @@ import { GENERATED_IMAGES, getOccasionById } from '../../data/occasions.js';
 import {
   buildShareUrls,
   clearDraft,
-  compressImageFile,
   generateGiftId,
   loadDraft,
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
+import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 const SITUATIONS = [
   'I said something hurtful',
@@ -152,10 +152,10 @@ export default function ApologyBuilder({
     if (!file) return;
     setUploadError('');
     try {
-      const url = await compressImageFile(file, 450, 0.65);
+      const url = await uploadImageToCloud(file);
       setPhotoUrl(url);
-    } catch {
-      setUploadError('Could not process that image.');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected image.');
     }
     e.target.value = '';
   };

@@ -8,12 +8,12 @@ import { GENERATED_IMAGES, getOccasionById } from '../../data/occasions.js';
 import {
   buildShareUrls,
   clearDraft,
-  compressImageFile,
   generateGiftId,
   loadDraft,
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
+import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 export const CAKE_FLAVORS = [
   {
@@ -227,13 +227,13 @@ export default function BirthdayBuilder({
       const selected = files.slice(0, slotsLeft || 5);
       const compressed = await Promise.all(
         selected.map(async (file) => ({
-          url: await compressImageFile(file, 450, 0.65),
+          url: await uploadImageToCloud(file),
           caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 34) || 'Birthday memory',
         }))
       );
       setPhotos((prev) => [...prev, ...compressed].slice(0, 5));
-    } catch {
-      setUploadError('Could not process that image. Please try a JPG or PNG.');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected image.');
     }
     e.target.value = '';
   };

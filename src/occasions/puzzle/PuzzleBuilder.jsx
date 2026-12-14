@@ -8,12 +8,12 @@ import { GENERATED_IMAGES, getOccasionById } from '../../data/occasions.js';
 import {
   buildShareUrls,
   clearDraft,
-  compressImageFile,
   generateGiftId,
   loadDraft,
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
+import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 const STEP_META = [
   {
@@ -131,11 +131,11 @@ export default function PuzzleBuilder({
     if (!file) return;
     setUploadError('');
     try {
-      const dataUrl = await compressImageFile(file, 450, 0.65);
-      setPhotoUrl(dataUrl);
+      const imageUrl = await uploadImageToCloud(file);
+      setPhotoUrl(imageUrl);
       setPhotoCaption(file.name.replace(/\.[^/.]+$/, '').slice(0, 34) || 'Special moment');
-    } catch {
-      setUploadError('Could not process that photo. Try a JPG or PNG.');
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected photo.');
     }
     e.target.value = '';
   };
