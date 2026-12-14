@@ -7,7 +7,6 @@ import {
   Send,
   Sparkles,
 } from 'lucide-react';
-import Header from '../components/Header.jsx';
 import Footer from '../components/Footer.jsx';
 import HangingGiftTag from '../components/HangingGiftTag.jsx';
 import PhonePreviewMockup from '../components/PhonePreviewMockup.jsx';
@@ -108,11 +107,6 @@ export default function Home({
 }) {
   return (
     <div className="min-h-[100dvh] paper-grain flex flex-col overflow-x-hidden">
-      <Header
-        onSelectOccasion={onSelectOccasion}
-        onGoHome={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      />
-
       <main className="flex-1">
         {/* HERO SECTION */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-14 sm:pb-20">
