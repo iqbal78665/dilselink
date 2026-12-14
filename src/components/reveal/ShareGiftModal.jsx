@@ -412,12 +412,12 @@ export default function ShareGiftModal({
         )}
         {!qrTargetUrl && (
           <p className="mb-4 rounded-xl border border-[var(--border-main)] bg-[var(--bg-soft)] px-3 py-2 text-center text-xs text-[var(--text-muted)]">
-            A short QR link is unavailable for this gift. Share the full link instead.
+            A QR code could not be generated for this gift. Share the full link instead.
           </p>
         )}
         {qrTargetUrl && (
           <p className="mb-4 text-center text-[11px] text-[var(--text-muted)]">
-            The QR code uses a short gift ID link. Share the full link to include all custom text, photos, and voice notes on any device.
+            The QR contains your gift text and PIN for cross-device viewing. Use the full link to include uploaded photos and voice notes.
           </p>
         )}
 

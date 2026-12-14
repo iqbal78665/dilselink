@@ -12,6 +12,12 @@ const COMPACT_OCCASION_MAP = {
   z: 'puzzle',
 };
 
+const QR_GIFT_FIELDS = [
+  'id', 'o', 'th', 't', 'y', 'm', 'p', 'h', 'w', 'q', 'age', 'cf', 'fm',
+  'bn', 'ms', 'vb', 'sd', 'pi', 'ln', 'pr', 'gs', 'ad', 'tp', 'np', 'vn',
+  'ar', 'pl', 'ij', 'qq', 'qo', 'qa', 'rs', 'rg', 'ph',
+];
+
 const LOCAL_STORAGE_KEY = 'dilselink_gifts_v1';
 const DRAFT_PREFIX = 'dilselink_draft_v2_';
 const DB_NAME = 'dilselink_db';
@@ -135,8 +141,8 @@ export async function loadGiftById(id) {
   }
 }
 
-export function encodeGiftToHash(gift) {
-  const compact = {
+function createCompactGift(gift) {
+  return {
     v: 3,
     id: gift.id,
     o: gift.occasion,
@@ -184,10 +190,31 @@ export function encodeGiftToHash(gift) {
       c: item.caption || '',
     })),
   };
+}
 
+export function encodeGiftToHash(gift) {
+  const compact = createCompactGift(gift);
   const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
   encodeGiftToHash.lastTrimmed = false;
   return compressed;
+}
+
+export function encodeGiftToQrHash(gift) {
+  const compact = createCompactGift(gift);
+  const isInlineMediaBase64 = (value) =>
+    typeof value === 'string' &&
+    /^data:(?:image|audio)\/[^;,]+;base64,/i.test(value);
+
+  compact.tp = isInlineMediaBase64(compact.tp) ? '' : compact.tp;
+  compact.np = isInlineMediaBase64(compact.np) ? '' : compact.np;
+  compact.vn = isInlineMediaBase64(compact.vn) ? '' : compact.vn;
+  compact.ph = compact.ph.filter((photo) => !isInlineMediaBase64(photo.u));
+
+  const payload = [
+    1,
+    ...QR_GIFT_FIELDS.map((field) => compact[field] ?? ''),
+  ];
+  return LZString.compressToEncodedURIComponent(JSON.stringify(payload));
 }
 
 export function decodeGiftFromHash(encoded) {
@@ -256,8 +283,14 @@ export function decodeGiftFromHash(encoded) {
   try {
     const json = LZString.decompressFromEncodedURIComponent(encoded);
     if (!json) return null;
-    const raw = JSON.parse(json);
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    let raw = JSON.parse(json);
+    if (Array.isArray(raw)) {
+      if (raw[0] !== 1 || raw.length !== QR_GIFT_FIELDS.length + 1) return null;
+      raw = Object.fromEntries(
+        QR_GIFT_FIELDS.map((field, index) => [field, raw[index + 1]])
+      );
+    }
+    if (!raw || typeof raw !== 'object') return null;
     if (!raw.o && !raw.t && !raw.y && !raw.m && !raw.id) return null;
 
     const occasion = raw.o || 'birthday';

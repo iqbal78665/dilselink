@@ -1,7 +1,6 @@
 import QRCode from 'qrcode';
 import { getOccasionById } from '../data/occasions.js';
-
-export const MAX_QR_URL_LENGTH = 179;
+import { encodeGiftToQrHash } from './giftLinkEngine.js';
 
 export const QR_CARD_STYLES = [
   {
@@ -50,14 +49,16 @@ export function getDefaultQrStyleForOccasion(occasionId) {
 }
 
 export function getQrSafeUrl(gift, shareUrls, originOverride) {
-  if (!gift?.id) return '';
+  if (!gift) return '';
   const origin =
     typeof originOverride === 'string'
       ? originOverride
       : typeof window !== 'undefined'
         ? window.location.origin
         : '';
-  const url = `${origin}/?id=${encodeURIComponent(gift.id)}`;
+  const qrGift = { ...gift, themeId: gift.themeId || shareUrls?.themeId };
+  const encoded = encodeGiftToQrHash(qrGift);
+  const url = `${origin}/open#g=${encoded}`;
   try {
     QRCode.create(url, { errorCorrectionLevel: 'M' });
     return url;
