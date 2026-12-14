@@ -24,14 +24,18 @@ function readImageAsDataUrl(fileOrDataUrl) {
   });
 }
 
-async function compressImage(fileOrDataUrl) {
+async function compressImage(fileOrDataUrl, maxDimension, quality) {
   const source = await readImageAsDataUrl(fileOrDataUrl);
 
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onerror = () => reject(new Error('Could not decode the selected image.'));
     image.onload = () => {
-      const scale = Math.min(1, 800 / image.width, 800 / image.height);
+      const scale = Math.min(
+        1,
+        maxDimension / image.width,
+        maxDimension / image.height
+      );
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(image.width * scale));
       canvas.height = Math.max(1, Math.round(image.height * scale));
@@ -44,7 +48,7 @@ async function compressImage(fileOrDataUrl) {
 
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       try {
-        resolve(canvas.toDataURL('image/jpeg', 0.75));
+        resolve(canvas.toDataURL('image/jpeg', quality));
       } catch {
         reject(new Error('Could not compress the selected image.'));
       }
@@ -53,10 +57,60 @@ async function compressImage(fileOrDataUrl) {
   });
 }
 
+async function getUploadedImageUrl(response) {
+  if (response.status === 404) return null;
+
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error('The image upload service returned an invalid response.');
+  }
+
+  if (!response.ok) {
+    if (response.status === 503 && result?.code === 'IMGBB_NOT_CONFIGURED') {
+      return null;
+    }
+    throw new Error(result?.error || 'Could not upload the selected image.');
+  }
+
+  const url = result?.url || result?.data?.url;
+  if (typeof url !== 'string' || !url.startsWith('https://i.ibb.co/')) {
+    throw new Error('The image upload service returned an invalid image URL.');
+  }
+  return url;
+}
+
 export async function uploadImageToCloud(fileOrDataUrl) {
-  const compressedDataUrl = await compressImage(fileOrDataUrl);
+  const compressLocal = () => compressImage(fileOrDataUrl, 600, 0.7);
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    return compressedDataUrl;
+    return compressLocal();
+  }
+
+  const compressedDataUrl = await compressImage(fileOrDataUrl, 800, 0.75);
+  const publicApiKey = import.meta.env?.VITE_IMGBB_API_KEY?.trim();
+  const imageBase64 = compressedDataUrl.split(',')[1];
+
+  if (publicApiKey) {
+    const formData = new FormData();
+    formData.append('image', imageBase64);
+    let response;
+    try {
+      response = await fetch(
+        `https://api.imgbb.com/1/upload?key=${encodeURIComponent(publicApiKey)}`,
+        { method: 'POST', body: formData }
+      );
+    } catch (error) {
+      if (
+        (typeof navigator !== 'undefined' && !navigator.onLine) ||
+        error instanceof TypeError
+      ) {
+        return compressLocal();
+      }
+      throw new Error('Could not reach the image upload service.');
+    }
+
+    return getUploadedImageUrl(response);
   }
 
   let response;
@@ -68,27 +122,13 @@ export async function uploadImageToCloud(fileOrDataUrl) {
     });
   } catch (error) {
     if (
-      typeof navigator !== 'undefined' &&
-      (!navigator.onLine || error instanceof TypeError)
+      (typeof navigator !== 'undefined' && !navigator.onLine) ||
+      error instanceof TypeError
     ) {
-      return compressedDataUrl;
+      return compressLocal();
     }
     throw new Error('Could not reach the image upload service.');
   }
 
-  let result;
-  try {
-    result = await response.json();
-  } catch {
-    throw new Error('The image upload service returned an invalid response.');
-  }
-
-  if (!response.ok) {
-    throw new Error(result?.error || 'Could not upload the selected image.');
-  }
-  if (typeof result?.url !== 'string' || !result.url.startsWith('https://i.ibb.co/')) {
-    throw new Error('The image upload service returned an invalid image URL.');
-  }
-
-  return result.url;
+  return (await getUploadedImageUrl(response)) || compressLocal();
 }

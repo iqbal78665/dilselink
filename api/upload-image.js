@@ -8,9 +8,7 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.IMGBB_API_KEY?.trim();
   if (!apiKey) {
-    return res.status(503).json({
-      error: 'Image hosting is not configured. Set IMGBB_API_KEY in Vercel.',
-    });
+    return res.status(503).json({ code: 'IMGBB_NOT_CONFIGURED' });
   }
 
   const match =
