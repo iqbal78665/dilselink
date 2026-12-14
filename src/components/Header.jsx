@@ -82,14 +82,14 @@ export default function Header({
                 onClick={() => onSelectOccasion(occasion.id)}
                 className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer border ${
                   isActive
-                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)] border-[var(--color-primary)] shadow-xs'
+                    ? 'bg-[#7e1d4b] text-white border-[#7e1d4b] shadow-xs'
                     : 'bg-[var(--bg-surface)] text-[var(--text-main)] border-[var(--border-main)] hover:border-[var(--color-accent)]/65 hover:text-[var(--color-primary-text)] hover:bg-[var(--bg-soft)]'
                 }`}
               >
                 <Icon
                   className={`w-3.5 h-3.5 shrink-0 ${
                     isActive
-                      ? 'text-[var(--color-primary-contrast)]'
+                      ? 'text-white'
                       : 'text-[var(--color-primary-text)]'
                   }`}
                   aria-hidden="true"
