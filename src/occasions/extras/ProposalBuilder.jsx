@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import BuilderShell from '../../components/builder/BuilderShell.jsx';
 import SparkHelper from '../../components/builder/SparkHelper.jsx';
 import PinSetupStep from '../../components/builder/PinSetupStep.jsx';
@@ -13,7 +13,6 @@ import {
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
-import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 export const RING_STYLES = [
   {
@@ -58,10 +57,6 @@ const STEP_META = [
     subtitle: 'This ring reveals inside an animated velvet box during the big moment.',
   },
   {
-    title: 'Add up to 4 couple photos (optional)',
-    subtitle: 'Capture a few favorite memories leading up to this question.',
-  },
-  {
     title: 'Write your proposal letter & question',
     subtitle: 'Sealed in wax right before the velvet ring box opens.',
   },
@@ -85,7 +80,6 @@ export default function ProposalBuilder({
 
   const [reasons, setReasons] = useState(DEFAULT_REASONS);
   const [ringStyle, setRingStyle] = useState('classic-solitaire');
-  const [photos, setPhotos] = useState(occasion.defaultPhotos);
   const [message, setMessage] = useState(occasion.defaultMessage);
   const [proposalQuestion, setProposalQuestion] = useState('Will you marry me? 💍');
 
@@ -93,7 +87,6 @@ export default function ProposalBuilder({
   const [pin, setPin] = useState('1402');
   const [pinHint, setPinHint] = useState(occasion.defaultPinHint);
 
-  const [uploadError, setUploadError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [savedGift, setSavedGift] = useState(null);
@@ -119,7 +112,6 @@ export default function ProposalBuilder({
       yourName,
       reasons,
       ringStyle,
-      photos,
       message,
       proposalQuestion,
       usePin,
@@ -132,7 +124,6 @@ export default function ProposalBuilder({
     yourName,
     reasons,
     ringStyle,
-    photos,
     message,
     proposalQuestion,
     usePin,
@@ -148,9 +139,6 @@ export default function ProposalBuilder({
       if (pendingDraft.yourName) setYourName(pendingDraft.yourName);
       if (Array.isArray(pendingDraft.reasons)) setReasons(pendingDraft.reasons);
       if (pendingDraft.ringStyle) setRingStyle(pendingDraft.ringStyle);
-      if (Array.isArray(pendingDraft.photos) && pendingDraft.photos.length > 0) {
-        setPhotos(pendingDraft.photos);
-      }
       if (pendingDraft.message) setMessage(pendingDraft.message);
       if (pendingDraft.proposalQuestion) setProposalQuestion(pendingDraft.proposalQuestion);
       if (typeof pendingDraft.usePin === 'boolean') setUsePin(pendingDraft.usePin);
@@ -168,29 +156,9 @@ export default function ProposalBuilder({
     setStepIndex(0);
     setReasons(DEFAULT_REASONS);
     setRingStyle('classic-solitaire');
-    setPhotos(occasion.defaultPhotos);
     setMessage(occasion.defaultMessage);
     setProposalQuestion('Will you marry me? 💍');
     setUsePin(false);
-  };
-
-  const handlePhotoUpload = async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    setUploadError('');
-    try {
-      const slotsLeft = Math.max(0, 4 - photos.length);
-      const compressed = await Promise.all(
-        files.slice(0, slotsLeft || 4).map(async (file) => ({
-          url: await uploadImageToCloud(file),
-          caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 32) || 'Us',
-        }))
-      );
-      setPhotos((prev) => [...prev, ...compressed].slice(0, 4));
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected photo.');
-    }
-    e.target.value = '';
   };
 
   const buildGiftPayload = (existingId) => {
@@ -202,7 +170,6 @@ export default function ProposalBuilder({
       yourName: yourName.trim() || 'Rahul',
       reasons: reasons.map((r) => r.trim()).filter(Boolean),
       ringStyle,
-      photos,
       message: message.trim() || occasion.defaultMessage,
       proposalQuestion: proposalQuestion.trim() || 'Will you marry me? 💍',
       pin: cleanPin.length === 4 || cleanPin.length === 6 ? cleanPin : '',
@@ -379,73 +346,8 @@ export default function ProposalBuilder({
           </div>
         )}
 
-        {/* STEP 3: Optional Photos */}
-        {stepIndex === 2 && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[var(--text-muted)]">
-                {photos.length} of 4 photos
-              </span>
-              {photos.length < 4 && (
-                <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-soft)] hover:bg-[var(--bg-soft-hover)] border border-[var(--border-main)] text-[var(--color-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                  <ImagePlus className="w-4 h-4 text-[var(--color-primary-text)]" aria-hidden="true" />
-                  <span>Upload photos</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handlePhotoUpload}
-                    className="sr-only"
-                  />
-                </label>
-              )}
-            </div>
-            {uploadError && <p className="text-xs text-[var(--color-primary-text)]">{uploadError}</p>}
-
-            <div className="space-y-2.5">
-              {photos.map((p, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-2.5 sm:gap-3 p-2.5 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)]"
-                >
-                  <div className="w-14 h-14 aspect-square rounded-xl overflow-hidden shrink-0">
-                    <img
-                      src={p.url}
-                      alt={p.caption || 'Memory'}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-center"
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    maxLength={38}
-                    value={p.caption}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setPhotos((prev) =>
-                        prev.map((item, i) => (i === idx ? { ...item, caption: val } : item))
-                      );
-                    }}
-                    className="flex-1 min-w-0 min-h-[44px] px-3 py-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-input)] text-xs text-[var(--text-main)]"
-                  />
-                  {photos.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
-                      aria-label="Remove photo"
-                      className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--color-primary-text)] cursor-pointer shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* STEP 4: Proposal Letter & Big Question */}
-        {stepIndex === 3 && (
+        {stepIndex === 2 && (
           <div className="space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
@@ -482,7 +384,7 @@ export default function ProposalBuilder({
         )}
 
         {/* STEP 5 */}
-        {stepIndex === 4 && (
+        {stepIndex === 3 && (
           <PinSetupStep
             theirName={theirName || 'them'}
             usePin={usePin}

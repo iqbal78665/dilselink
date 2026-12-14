@@ -9,7 +9,6 @@ const COMPACT_OCCASION_MAP = {
   a: 'anniversary',
   p: 'proposal',
   s: 'apology',
-  z: 'puzzle',
 };
 
 const QR_GIFT_FIELDS = [
@@ -97,7 +96,7 @@ export async function saveGiftLocally(gift) {
     existing[id] = record;
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(existing));
   } catch {
-    // Ignore localStorage quota overflow; IndexedDB will store larger photo/audio payloads
+    // Ignore localStorage quota overflow; IndexedDB will store larger gift payloads
   }
 
   try {
@@ -164,15 +163,10 @@ function createCompactGift(gift) {
     ms: gift.museumSubtitle || '',
     vb: gift.vibe || '',
     sd: gift.startDate || '',
-    pi: typeof gift.puzzlePhotoIndex === 'number' ? gift.puzzlePhotoIndex : undefined,
     ln: Array.isArray(gift.loveNotes) ? gift.loveNotes : undefined,
     pr: Array.isArray(gift.promises) ? gift.promises : undefined,
-    // Phase 2 Puzzle fields
-    gs: gift.gridSize || undefined,
     // Phase 3 Anniversary fields
     ad: gift.anniversaryDate || '',
-    tp: gift.thenPhoto || '',
-    np: gift.nowPhoto || '',
     vn: gift.voiceNoteDataUrl || '',
     // Phase 3 Apology fields
     ar: gift.apologyReason || '',
@@ -185,10 +179,6 @@ function createCompactGift(gift) {
     // Phase 3 Proposal fields
     rs: Array.isArray(gift.reasons) ? gift.reasons : undefined,
     rg: gift.ringStyle || '',
-    ph: (gift.photos || []).slice(0, 8).map((item) => ({
-      u: item.url,
-      c: item.caption || '',
-    })),
   };
 }
 
@@ -203,12 +193,9 @@ export function encodeGiftToQrHash(gift) {
   const compact = createCompactGift(gift);
   const isInlineMediaBase64 = (value) =>
     typeof value === 'string' &&
-    /^data:(?:image|audio)\/[^;,]+;base64,/i.test(value);
+    /^data:audio\/[^;,]+;base64,/i.test(value);
 
-  compact.tp = isInlineMediaBase64(compact.tp) ? '' : compact.tp;
-  compact.np = isInlineMediaBase64(compact.np) ? '' : compact.np;
   compact.vn = isInlineMediaBase64(compact.vn) ? '' : compact.vn;
-  compact.ph = compact.ph.filter((photo) => !isInlineMediaBase64(photo.u));
 
   const payload = [
     1,
@@ -240,7 +227,6 @@ export function decodeGiftFromHash(encoded) {
         pin: pin || '',
         pinHint: occMeta.defaultPinHint || '',
         stages: occMeta.defaultStages || ['tree', 'letter'],
-        photos: occMeta.defaultPhotos || [],
         ringStyle: 'classic-solitaire',
         cakeFlavor: 'strawberry-blush',
         turningAge: '21',
@@ -269,7 +255,6 @@ export function decodeGiftFromHash(encoded) {
         pin: pin || '',
         pinHint: occMeta.defaultPinHint || '',
         stages: occMeta.defaultStages || ['tree', 'letter'],
-        photos: occMeta.defaultPhotos || [],
         ringStyle: 'classic-solitaire',
         cakeFlavor: 'strawberry-blush',
         turningAge: '21',
@@ -293,7 +278,7 @@ export function decodeGiftFromHash(encoded) {
     if (!raw || typeof raw !== 'object') return null;
     if (!raw.o && !raw.t && !raw.y && !raw.m && !raw.id) return null;
 
-    const occasion = raw.o || 'birthday';
+    const occasion = getOccasionById(raw.o || 'birthday').id;
     const occMeta = getOccasionById(occasion);
 
     return {
@@ -318,13 +303,10 @@ export function decodeGiftFromHash(encoded) {
       museumSubtitle: raw.ms || '',
       vibe: raw.vb || '',
       startDate: raw.sd || '',
-      puzzlePhotoIndex: typeof raw.pi === 'number' ? raw.pi : 0,
       loveNotes: Array.isArray(raw.ln) ? raw.ln : undefined,
       promises: Array.isArray(raw.pr) ? raw.pr : undefined,
       gridSize: raw.gs || 3,
       anniversaryDate: raw.ad || '',
-      thenPhoto: raw.tp || '',
-      nowPhoto: raw.np || '',
       voiceNoteDataUrl: raw.vn || '',
       apologyReason: raw.ar || '',
       promiseLine: raw.pl || '',
@@ -334,9 +316,6 @@ export function decodeGiftFromHash(encoded) {
       quizAnswerIndex: typeof raw.qa === 'number' ? raw.qa : 0,
       reasons: Array.isArray(raw.rs) ? raw.rs : undefined,
       ringStyle: raw.rg || 'classic-solitaire',
-      photos: Array.isArray(raw.ph)
-        ? raw.ph.map((item) => ({ url: item.u, caption: item.c || '' }))
-        : [],
     };
   } catch {
     return null;
@@ -357,34 +336,4 @@ export function buildShareUrls(gift) {
     wasTrimmed,
     themeId: shareGift.themeId,
   };
-}
-
-export function compressImageFile(file, maxWidth = 450, quality = 0.65) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read selected file.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image file.'));
-      img.onload = () => {
-        const widthScale = maxWidth / img.width;
-        const heightScale = (maxWidth * 1.4) / img.height;
-        const scale = Math.min(1, widthScale, heightScale);
-        const width = Math.max(1, Math.round(img.width * scale));
-        const height = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas context unavailable.'));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
 }

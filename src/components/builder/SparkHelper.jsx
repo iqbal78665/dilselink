@@ -60,20 +60,6 @@ export const SPARK_IDEAS = {
     'Hamesha tumhari side lena (even in board games)',
     'Celebrate every small win together',
   ],
-  puzzleMessage: [
-    {
-      label: 'Sweet English',
-      text: "You put every piece right back where it belongs—just like you do for me every single day. Love you endlessly!",
-    },
-    {
-      label: 'Hinglish Surprise',
-      text: "Dekho, picture complete ho gayi! Waise hi jaise tumhare bina meri kahani adhoori lagti hai. Smile karo ab! ✨",
-    },
-    {
-      label: 'Playful Clue',
-      text: "Puzzle solved! Now check your messages—there is a real-world surprise waiting for you tonight.",
-    },
-  ],
   anniversaryLetter: [
     {
       label: 'Classic Anniversary',

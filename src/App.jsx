@@ -199,7 +199,6 @@ function AppContent() {
       pin: '',
       pinHint: '',
       stages: ['bow', 'tree', 'letter'],
-      photos: occ.defaultPhotos,
     };
     runWithHeartThread(`Unwrapping ${demoGift.theirName}'s keepsake…`, () => {
       setRoute({ view: 'reveal', gift: demoGift });

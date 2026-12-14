@@ -158,7 +158,7 @@ export default function HangingGiftTag({ theirName = 'Ananya', yourName = 'Rahul
                 Made for {cleanTheir} — open slowly ✨
               </p>
               <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                Inside: a secret PIN, a mini game, your photos &amp; a wax-sealed note from {cleanYour}.
+                Inside: a secret PIN, interactive surprises &amp; a wax-sealed note from {cleanYour}.
               </p>
             </div>
 

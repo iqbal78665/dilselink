@@ -18,9 +18,9 @@ import { OCCASIONS } from '../data/occasions.js';
 const STEPS = [
   {
     num: '01.',
-    title: 'Pick an occasion & add your memories',
+    title: 'Pick an occasion & write your message',
     description:
-      'Choose Birthday, Museum of Us, Proposal, Apology, or Photo Puzzle—then add your photos and write a note in your own words.',
+      'Choose from six occasions, add interactive details, and write a note in your own words.',
     icon: Sparkles,
   },
   {
@@ -57,31 +57,6 @@ function PolaroidMiniPreview({ occasion }) {
           <span className="font-handwritten text-base text-[var(--text-main)] leading-none">
             truly sorry
           </span>
-        </div>
-      </div>
-    );
-  }
-
-  if (occasion.id === 'puzzle') {
-    return (
-      <div className="w-full h-full relative overflow-hidden bg-[var(--bg-soft)] p-2">
-        <div className="grid grid-cols-3 grid-rows-3 gap-1 w-full h-full">
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((tile) => {
-            const row = Math.floor(tile / 3);
-            const col = tile % 3;
-            return (
-              <div
-                key={tile}
-                className="rounded-[3px]"
-                style={{
-                  backgroundImage: `url(${occasion.image})`,
-                  backgroundSize: '300% 300%',
-                  backgroundPosition: `${col * 50}% ${row * 50}%`,
-                }}
-              />
-            );
-          })}
-          <div className="rounded-[3px] border border-dashed border-[var(--color-accent)]/60 bg-[var(--bg-page)]/80" />
         </div>
       </div>
     );
@@ -129,7 +104,7 @@ export default function Home({
                   Who is it for?
                 </h1>
                 <p className="text-base sm:text-lg text-[var(--text-sub)] leading-relaxed max-w-xl">
-                  Their name goes on the tag. Inside: a bow to pull, a cake, your photos and a letter in your words.
+                  Their name goes on the tag. Inside: interactive surprises and a letter in your words.
                 </p>
               </div>
 
@@ -203,15 +178,15 @@ export default function Home({
               Pick the Occasion
             </p>
             <h2 className="font-serif-editorial text-3xl sm:text-4xl font-semibold text-[var(--text-main)] text-balance">
-              Seven handcrafted keepsakes, ready in minutes
+              Six handcrafted keepsakes, ready in minutes
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-sub)] mt-2.5 leading-relaxed">
-              Every template is completely free to customize with your own PIN, favorite photos, interactive mini-games, and letter.
+              Every template is completely free to customize with your own PIN, interactive details, and letter.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
-            {OCCASIONS.map((occasion, idx) => (
+            {OCCASIONS.map((occasion) => (
               <motion.button
                 key={occasion.id}
                 type="button"
@@ -219,9 +194,7 @@ export default function Home({
                 whileHover={{ y: -4, rotate: 0 }}
                 transition={{ duration: 0.2 }}
                 style={{ rotate: occasion.tilt }}
-                className={`group text-left bg-[var(--bg-card)] rounded-2xl border border-[var(--border-main)] p-3.5 pb-5 shadow-[0_14px_28px_-14px_rgba(15,23,42,0.22)] hover:shadow-[0_20px_36px_-14px_var(--color-primary-shadow)] transition-shadow relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
-                  idx === 6 ? 'sm:col-span-2 lg:col-span-1' : ''
-                }`}
+                className="group text-left bg-[var(--bg-card)] rounded-2xl border border-[var(--border-main)] p-3.5 pb-5 shadow-[0_14px_28px_-14px_rgba(15,23,42,0.22)] hover:shadow-[0_20px_36px_-14px_var(--color-primary-shadow)] transition-shadow relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
               >
                 {/* Translucent Masking Tape Corners */}
                 <span
@@ -260,7 +233,7 @@ export default function Home({
               </motion.button>
             ))}
 
-            {/* 8th Studio Card linking straight into Custom Builder */}
+            {/* Optional studio card linking straight into Custom Builder */}
             <button
               type="button"
               onClick={() => onSelectOccasion('girlfriend')}
@@ -274,7 +247,7 @@ export default function Home({
                   Build from scratch
                 </h3>
                 <p className="text-xs sm:text-sm text-[var(--text-sub)] leading-relaxed">
-                  Combine the secret PIN lock, Cupid’s arrow, blooming tree, and your photos into one custom link—still 100% free.
+                  Combine the secret PIN lock, Cupid’s arrow, blooming tree, and your own words into one custom link—still 100% free.
                 </p>
               </div>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-primary-text)]">

@@ -33,12 +33,6 @@ export const QR_CARD_STYLES = [
     accent: '#2563eb',
     occasions: ['bestfriend'],
   },
-  {
-    id: 'ocean-gold',
-    label: 'Ocean Gold',
-    accent: '#1e3a8a',
-    occasions: ['puzzle'],
-  },
 ];
 
 export function getDefaultQrStyleForOccasion(occasionId) {
@@ -193,31 +187,6 @@ function drawVectorGiftBox(ctx, cx, cy, size) {
   ctx.fillRect(-2, -6.5, 4, 17);
   ctx.fillRect(-9.5, 2, 19, 2.8);
 
-  ctx.restore();
-}
-
-function drawVectorPuzzlePiece(ctx, cx, cy, size, fill = '#facc15', stroke = '#1e3a8a') {
-  ctx.save();
-  ctx.translate(cx, cy);
-  const s = size / 24;
-  ctx.scale(s, s);
-  ctx.beginPath();
-  ctx.moveTo(-7, -7);
-  ctx.lineTo(-2, -7);
-  ctx.arc(0, -8.2, 2.4, Math.PI * 0.85, Math.PI * 0.15, false);
-  ctx.lineTo(7, -7);
-  ctx.lineTo(7, -2);
-  ctx.arc(8.2, 0, 2.4, Math.PI * 1.35, Math.PI * 0.65, false);
-  ctx.lineTo(7, 7);
-  ctx.lineTo(-7, 7);
-  ctx.lineTo(-7, 2);
-  ctx.arc(-5.6, 0, 2.2, Math.PI * 0.65, Math.PI * 1.35, true);
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.strokeStyle = stroke;
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
   ctx.restore();
 }
 
@@ -697,30 +666,24 @@ async function renderStyledCardOnCanvas(canvas, { gift, qrTargetUrl, styleId }) 
     return;
   }
 
-  // 6. Ocean Gold (Photo Puzzle)
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#bfdbfe');
-  bg.addColorStop(0.55, '#ddd6fe');
-  bg.addColorStop(1, '#ede9fe');
+  bg.addColorStop(0, '#fff1f2');
+  bg.addColorStop(0.55, '#fdf6ec');
+  bg.addColorStop(1, '#ffe4e6');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.strokeStyle = 'rgba(30, 58, 138, 0.28)';
+  ctx.strokeStyle = 'rgba(190, 18, 60, 0.28)';
   ctx.lineWidth = 2.5;
   drawRoundedRect(ctx, 28, 28, W - 56, H - 56, 32);
   ctx.stroke();
 
-  drawVectorPuzzlePiece(ctx, 84, 86, 22, '#facc15', '#1e3a8a');
-  drawVectorPuzzlePiece(ctx, 556, 86, 22, '#facc15', '#1e3a8a');
-  drawSparkleStar(ctx, 82, 690, 11, '#facc15');
-  drawSparkleStar(ctx, 558, 690, 11, '#facc15');
-
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#3730a3';
+  ctx.fillStyle = '#9f1239';
   ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('PHOTO PUZZLE KEEPSAKE', W / 2, 82);
+  ctx.fillText('A KEEPSAKE FOR YOU', W / 2, 82);
 
-  ctx.fillStyle = '#1e3a8a';
+  ctx.fillStyle = '#881337';
   ctx.font = '600 40px "Playfair Display", Georgia, serif';
   ctx.fillText(`For ${theirName}`, W / 2, 134);
 
@@ -728,7 +691,7 @@ async function renderStyledCardOnCanvas(canvas, { gift, qrTargetUrl, styleId }) 
   const bx = (W - box) / 2;
   const by = 196;
   ctx.save();
-  ctx.shadowColor = 'rgba(30, 58, 138, 0.18)';
+  ctx.shadowColor = 'rgba(190, 18, 60, 0.18)';
   ctx.shadowBlur = 24;
   ctx.shadowOffsetY = 10;
   drawRoundedRect(ctx, bx, by, box, box, 24);
@@ -736,7 +699,7 @@ async function renderStyledCardOnCanvas(canvas, { gift, qrTargetUrl, styleId }) 
   ctx.fill();
   ctx.restore();
 
-  ctx.strokeStyle = '#facc15';
+  ctx.strokeStyle = '#fda4af';
   ctx.lineWidth = 4;
   drawRoundedRect(ctx, bx, by, box, box, 24);
   ctx.stroke();
@@ -744,14 +707,14 @@ async function renderStyledCardOnCanvas(canvas, { gift, qrTargetUrl, styleId }) 
   await drawStandardQrBox(ctx, qrTargetUrl, bx + 16, by + 16, 348);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#1e3a8a';
+  ctx.fillStyle = '#9f1239';
   ctx.font = '600 32px "Caveat", cursive';
-  ctx.fillText('Solve the secret puzzle 🧩', W / 2, 654);
+  ctx.fillText('Made with love', W / 2, 654);
 
-  ctx.fillStyle = '#3730a3';
+  ctx.fillStyle = '#9f1239';
   ctx.font = '500 16px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(`Sent with love by ${yourName}`, W / 2, 698);
-  drawWatermark('#1e3a8a', 762);
+  drawWatermark('#9f1239', 762);
 }
 
 export async function downloadGiftQrCard({ gift, qrTargetUrl, styleId }) {

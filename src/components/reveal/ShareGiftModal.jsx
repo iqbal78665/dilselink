@@ -9,7 +9,6 @@ import {
   Gift,
   Heart,
   MessageCircle,
-  Puzzle,
   QrCode,
   Sparkles,
   X,
@@ -20,26 +19,6 @@ import {
   getQrSafeUrl,
   QR_CARD_STYLES,
 } from '../../utils/qrCard.js';
-
-function stripInlineMediaFromQrGift(gift) {
-  if (!gift) return gift;
-
-  const isInlineMediaBase64 = (value) =>
-    typeof value === 'string' &&
-    /^data:(?:image|audio)\/[^;,]+;base64,/i.test(value);
-
-  return {
-    ...gift,
-    thenPhoto: isInlineMediaBase64(gift.thenPhoto) ? '' : gift.thenPhoto,
-    nowPhoto: isInlineMediaBase64(gift.nowPhoto) ? '' : gift.nowPhoto,
-    voiceNoteDataUrl: isInlineMediaBase64(gift.voiceNoteDataUrl)
-      ? ''
-      : gift.voiceNoteDataUrl,
-    photos: Array.isArray(gift.photos)
-      ? gift.photos.filter((photo) => !isInlineMediaBase64(photo?.url))
-      : gift.photos,
-  };
-}
 
 function PureScannerQrImage({ value }) {
   const [src, setSrc] = useState('');
@@ -241,31 +220,31 @@ function OuterKeepsakeCardFrame({ styleId, theirName, yourName, qrUrl, children 
     );
   }
 
-  // Ocean Gold (Photo Puzzle)
+  // General keepsake frame
   return (
-    <div className="mx-auto w-full max-w-[310px] rounded-3xl bg-gradient-to-b from-[#bfdbfe] via-[#ddd6fe] to-[#ede9fe] border-2 border-[#1e3a8a]/25 p-4 text-center shadow-lg relative">
-      <Puzzle className="w-4 h-4 text-[#1e3a8a] absolute top-3.5 left-4" aria-hidden="true" />
+    <div className="mx-auto w-full max-w-[310px] rounded-3xl bg-gradient-to-b from-[#fff1f2] via-[#fdf6ec] to-[#ffe4e6] border-2 border-[#9f1239]/25 p-4 text-center shadow-lg relative">
+      <Heart className="w-4 h-4 text-[#dc2626] absolute top-3.5 left-4" aria-hidden="true" />
       <Sparkles className="w-4 h-4 text-[#eab308] absolute top-3.5 right-4" aria-hidden="true" />
 
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#3730a3]">
-        Photo Puzzle Keepsake
+      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9f1239]">
+        A Keepsake for You
       </p>
-      <p className="font-serif-editorial text-xl font-semibold text-[#1e3a8a] mb-3">
+      <p className="font-serif-editorial text-xl font-semibold text-[#881337] mb-3">
         For {theirName}
       </p>
 
-      <div className="mx-auto w-fit rounded-2xl bg-white p-1.5 border-2 border-[#facc15] shadow-md">
+      <div className="mx-auto w-fit rounded-2xl bg-white p-1.5 border-2 border-[#fda4af] shadow-md">
         {children}
       </div>
 
-      <p className="font-handwritten text-xl text-[#1e3a8a] mt-2.5 leading-tight">
-        Solve the secret puzzle 🧩
+      <p className="font-handwritten text-xl text-[#9f1239] mt-2.5 leading-tight">
+        Made with love
       </p>
       <a
         href={qrUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-1 block text-[11px] font-medium text-[#3730a3] underline underline-offset-2 truncate px-2"
+        className="mt-1 block text-[11px] font-medium text-[#9f1239] underline underline-offset-2 truncate px-2"
         title={qrUrl}
       >
         {qrUrl}
@@ -294,7 +273,7 @@ export default function ShareGiftModal({
   }, [gift?.id, gift?.occasion]);
 
   const qrTargetUrl = useMemo(
-    () => getQrSafeUrl(stripInlineMediaFromQrGift(gift), shareUrls),
+    () => getQrSafeUrl(gift, shareUrls),
     [gift, shareUrls]
   );
 
@@ -437,13 +416,13 @@ export default function ShareGiftModal({
         )}
         {qrTargetUrl && (
           <p className="mb-4 text-center text-[11px] text-[var(--text-muted)]">
-            The QR includes gift text, PIN, and cloud-hosted photos for cross-device viewing. The full link also includes voice notes.
+            The QR includes your gift text and PIN. The full link also includes anniversary voice notes.
           </p>
         )}
 
         <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-main)] p-3 mb-4 space-y-1.5">
           <p className="text-[11px] font-medium text-[var(--text-muted)]">
-            Full shareable link (includes custom photos &amp; voice note)
+            Full shareable link (includes your message &amp; optional voice note)
           </p>
           <input
             type="text"

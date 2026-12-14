@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ImagePlus, Trash2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import BuilderShell from '../../components/builder/BuilderShell.jsx';
 import SparkHelper from '../../components/builder/SparkHelper.jsx';
 import PinSetupStep from '../../components/builder/PinSetupStep.jsx';
 import ShareGiftModal from '../../components/reveal/ShareGiftModal.jsx';
-import { GENERATED_IMAGES, getOccasionById } from '../../data/occasions.js';
+import { getOccasionById } from '../../data/occasions.js';
 import {
   buildShareUrls,
   clearDraft,
@@ -13,7 +13,6 @@ import {
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
-import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 export const CAKE_FLAVORS = [
   {
@@ -70,10 +69,6 @@ const STEP_META = [
     subtitle: 'Each floating balloon hides a tiny note when they tap to pop it.',
   },
   {
-    title: 'Add up to 5 memory photos',
-    subtitle: 'Photos are compressed right in your browser so the link stays fast.',
-  },
-  {
     title: 'Write your birthday letter',
     subtitle: 'Sealed inside a royal wine wax envelope at the end of the surprise.',
   },
@@ -99,17 +94,12 @@ export default function BirthdayBuilder({
   const [cakeFlavor, setCakeFlavor] = useState('strawberry-blush');
   const [frostingMessage, setFrostingMessage] = useState('Make a big wish ✨');
   const [balloonNotes, setBalloonNotes] = useState(DEFAULT_BALLOONS);
-  const [photos, setPhotos] = useState([
-    { url: GENERATED_IMAGES.birthday, caption: 'Your birthday wish' },
-    { url: GENERATED_IMAGES.bestfriend, caption: 'Our favorite coffee run' },
-  ]);
   const [message, setMessage] = useState(occasion.defaultMessage);
 
   const [usePin, setUsePin] = useState(false);
   const [pin, setPin] = useState('2104');
   const [pinHint, setPinHint] = useState(occasion.defaultPinHint);
 
-  const [uploadError, setUploadError] = useState('');
   const [failedCakeImages, setFailedCakeImages] = useState({});
   const [isSaving, setIsSaving] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
@@ -139,7 +129,6 @@ export default function BirthdayBuilder({
       cakeFlavor,
       frostingMessage,
       balloonNotes,
-      photos,
       message,
       usePin,
       pin,
@@ -153,7 +142,6 @@ export default function BirthdayBuilder({
     cakeFlavor,
     frostingMessage,
     balloonNotes,
-    photos,
     message,
     usePin,
     pin,
@@ -170,9 +158,6 @@ export default function BirthdayBuilder({
       if (pendingDraft.cakeFlavor) setCakeFlavor(pendingDraft.cakeFlavor);
       if (pendingDraft.frostingMessage) setFrostingMessage(pendingDraft.frostingMessage);
       if (Array.isArray(pendingDraft.balloonNotes)) setBalloonNotes(pendingDraft.balloonNotes);
-      if (Array.isArray(pendingDraft.photos) && pendingDraft.photos.length > 0) {
-        setPhotos(pendingDraft.photos);
-      }
       if (pendingDraft.message) setMessage(pendingDraft.message);
       if (typeof pendingDraft.usePin === 'boolean') setUsePin(pendingDraft.usePin);
       if (pendingDraft.pin) setPin(pendingDraft.pin);
@@ -191,10 +176,6 @@ export default function BirthdayBuilder({
     setCakeFlavor('strawberry-blush');
     setFrostingMessage('Make a big wish ✨');
     setBalloonNotes(DEFAULT_BALLOONS);
-    setPhotos([
-      { url: GENERATED_IMAGES.birthday, caption: 'Your birthday wish' },
-      { url: GENERATED_IMAGES.bestfriend, caption: 'Our favorite coffee run' },
-    ]);
     setMessage(occasion.defaultMessage);
     setUsePin(false);
   };
@@ -210,32 +191,11 @@ export default function BirthdayBuilder({
       cakeFlavor,
       frostingMessage: frostingMessage.trim() || `Happy ${turningAge || 'Birthday'}!`,
       balloonNotes: balloonNotes.map((n, i) => n.trim() || DEFAULT_BALLOONS[i]),
-      photos,
       message: message.trim() || occasion.defaultMessage,
       pin: cleanPin.length === 4 || cleanPin.length === 6 ? cleanPin : '',
       pinHint: usePin ? pinHint.trim() : '',
       stages: ['bow', 'tree', 'cake', 'balloons', 'letter'],
     };
-  };
-
-  const handlePhotoUpload = async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    setUploadError('');
-    try {
-      const slotsLeft = Math.max(0, 5 - photos.length);
-      const selected = files.slice(0, slotsLeft || 5);
-      const compressed = await Promise.all(
-        selected.map(async (file) => ({
-          url: await uploadImageToCloud(file),
-          caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 34) || 'Birthday memory',
-        }))
-      );
-      setPhotos((prev) => [...prev, ...compressed].slice(0, 5));
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected image.');
-    }
-    e.target.value = '';
   };
 
   const handleGenerateLink = async () => {
@@ -286,8 +246,7 @@ export default function BirthdayBuilder({
               {CAKE_FLAVORS.find((f) => f.id === cakeFlavor)?.name}
             </p>
             <p>
-              {photos.length} {photos.length === 1 ? 'photo' : 'photos'} · 5 balloon notes ·{' '}
-              {usePin ? 'PIN protected' : 'Open link'}
+              {balloonNotes.length} balloon notes · {usePin ? 'PIN protected' : 'Open link'}
             </p>
           </>
         }
@@ -459,77 +418,8 @@ export default function BirthdayBuilder({
           </div>
         )}
 
-        {/* STEP 4: Up to 5 Memory Photos */}
-        {stepIndex === 3 && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-medium text-[var(--text-muted)]">
-                {photos.length} of 5 photos added
-              </p>
-              {photos.length < 5 && (
-                <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-soft)] hover:bg-[var(--bg-soft-hover)] border border-[var(--color-accent)]/30 text-[var(--color-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                  <ImagePlus className="w-4 h-4 text-[var(--color-primary-text)]" aria-hidden="true" />
-                  <span>Upload photos</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handlePhotoUpload}
-                    className="sr-only"
-                  />
-                </label>
-              )}
-            </div>
-
-            {uploadError && <p className="text-xs text-[var(--color-primary-text)]">{uploadError}</p>}
-
-            <div className="space-y-3">
-              {photos.map((photo, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-2.5 sm:gap-3 p-3 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)]"
-                >
-                  <div className="w-16 h-16 aspect-square rounded-xl overflow-hidden shrink-0">
-                    <img
-                      src={photo.url}
-                      alt={photo.caption || 'Memory'}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-center"
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    maxLength={40}
-                    value={photo.caption}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setPhotos((prev) =>
-                        prev.map((p, i) => (i === idx ? { ...p, caption: val } : p))
-                      );
-                    }}
-                    placeholder="Add a short polaroid caption..."
-                    className="flex-1 min-w-0 min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-input)] focus:border-[var(--color-primary)] focus:outline-none text-xs sm:text-sm text-[var(--text-main)]"
-                  />
-                  {photos.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPhotos((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      aria-label="Remove photo"
-                      className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--color-primary-text)] cursor-pointer shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* STEP 5: Birthday Letter */}
-        {stepIndex === 4 && (
+        {stepIndex === 3 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--text-sub)]">
@@ -552,7 +442,7 @@ export default function BirthdayBuilder({
         )}
 
         {/* STEP 6: PIN Lock & Share */}
-        {stepIndex === 5 && (
+        {stepIndex === 4 && (
           <PinSetupStep
             theirName={theirName || 'them'}
             usePin={usePin}

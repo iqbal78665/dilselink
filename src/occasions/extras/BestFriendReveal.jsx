@@ -4,7 +4,6 @@ import { ArrowRight, Award, Check, RotateCcw, Sparkles } from 'lucide-react';
 import PinGate from '../../components/reveal/PinGate.jsx';
 import PostcardIntroStage from '../../components/reveal/PostcardIntroStage.jsx';
 import BowArrowStage from '../../components/reveal/BowArrowStage.jsx';
-import MemoryGalleryStage from '../../components/reveal/MemoryGalleryStage.jsx';
 import SealedLetterStage from '../../components/reveal/SealedLetterStage.jsx';
 import FinalShareCard from '../../components/reveal/FinalShareCard.jsx';
 import RevealAtmosphere from '../../components/reveal/RevealAtmosphere.jsx';
@@ -76,7 +75,7 @@ function FriendshipQuizStage({ gift, onContinue }) {
               onClick={onContinue}
               className="min-h-[48px] px-7 py-2.5 rounded-full bg-gradient-to-r from-[#e11d48] to-[#be123c] hover:from-[#be123c] hover:to-[#9f1239] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-lg"
             >
-              <span>See your trophies &amp; memories</span>
+              <span>See your trophies</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -167,11 +166,16 @@ export default function BestFriendReveal({ gift, onCreateOwn }) {
                 </div>
               </div>
 
-              <MemoryGalleryStage
-                photos={gift?.photos}
-                theirName={theirName}
-                onComplete={() => setStageIdx(4)}
-              />
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setStageIdx(4)}
+                  className="min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-[#e11d48] to-[#be123c] hover:from-[#be123c] hover:to-[#9f1239] text-white text-sm font-semibold inline-flex items-center gap-2 shadow-lg cursor-pointer"
+                >
+                  <span>Continue to your thank-you letter</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </RevealAtmosphere>
         )}

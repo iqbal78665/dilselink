@@ -23,9 +23,9 @@ const FAQ_ITEMS = [
   },
   {
     id: 'media',
-    question: 'Can I add photos & voice?',
+    question: 'Can I add a voice note?',
     answer:
-      'You can upload your favorite photos directly in the builder (we gently compress them right in your browser so the link stays snappy) and pair them with handwritten captions and letters.',
+      'Anniversary gifts can include an optional voice note alongside your handwritten letter.',
   },
 ];
 

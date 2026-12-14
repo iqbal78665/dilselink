@@ -6,13 +6,10 @@ import BowArrowStage from '../components/reveal/BowArrowStage.jsx';
 import HeartTreeStage from '../components/reveal/HeartTreeStage.jsx';
 import SealedLetterStage from '../components/reveal/SealedLetterStage.jsx';
 import FinalShareCard from '../components/reveal/FinalShareCard.jsx';
-import PhotoPuzzleStage from '../components/reveal/PhotoPuzzleStage.jsx';
-import MemoryGalleryStage from '../components/reveal/MemoryGalleryStage.jsx';
 import RevealAtmosphere from '../components/reveal/RevealAtmosphere.jsx';
 import InteractiveCandleDemo from '../components/InteractiveCandleDemo.jsx';
 import BirthdayReveal from '../occasions/birthday/BirthdayReveal.jsx';
 import GirlfriendReveal from '../occasions/girlfriend/GirlfriendReveal.jsx';
-import PuzzleReveal from '../occasions/puzzle/PuzzleReveal.jsx';
 import AnniversaryReveal from '../occasions/anniversary/AnniversaryReveal.jsx';
 import ApologyReveal from '../occasions/apology/ApologyReveal.jsx';
 import BestFriendReveal from '../occasions/extras/BestFriendReveal.jsx';
@@ -28,7 +25,6 @@ import {
 const DEDICATED_OCCASIONS = new Set([
   'birthday',
   'girlfriend',
-  'puzzle',
   'anniversary',
   'apology',
   'bestfriend',
@@ -56,7 +52,10 @@ export default function GiftReveal({ gift, onCreateOwn }) {
       Array.isArray(gift?.stages) && gift.stages.length > 0
         ? gift.stages
         : ['tree', 'letter'];
-    return list;
+    const supportedStages = list.filter((stage) =>
+      ['bow', 'candle', 'tree', 'letter'].includes(stage)
+    );
+    return supportedStages.length > 0 ? supportedStages : ['tree', 'letter'];
   }, [gift]);
 
   const currentStage = stages[stageIndex] || 'letter';
@@ -192,8 +191,6 @@ export default function GiftReveal({ gift, onCreateOwn }) {
             <BirthdayReveal gift={gift} onCreateOwn={onCreateOwn} />
           ) : gift?.occasion === 'girlfriend' ? (
             <GirlfriendReveal gift={gift} onCreateOwn={onCreateOwn} />
-          ) : gift?.occasion === 'puzzle' ? (
-            <PuzzleReveal gift={gift} onCreateOwn={onCreateOwn} />
           ) : gift?.occasion === 'anniversary' ? (
             <AnniversaryReveal gift={gift} onCreateOwn={onCreateOwn} />
           ) : gift?.occasion === 'apology' ? (
@@ -244,24 +241,6 @@ export default function GiftReveal({ gift, onCreateOwn }) {
                       Continue to next keepsake →
                     </button>
                   </div>
-                </RevealAtmosphere>
-              )}
-              {currentStage === 'puzzle' && (
-                <RevealAtmosphere variant="rose-velvet">
-                  <PhotoPuzzleStage
-                    imageUrl={gift?.photos?.[0]?.url}
-                    theirName={theirName}
-                    onComplete={advanceStage}
-                  />
-                </RevealAtmosphere>
-              )}
-              {currentStage === 'gallery' && (
-                <RevealAtmosphere variant="blush-peach" withFloatingHearts>
-                  <MemoryGalleryStage
-                    photos={gift?.photos}
-                    theirName={theirName}
-                    onComplete={advanceStage}
-                  />
                 </RevealAtmosphere>
               )}
               {currentStage === 'tree' && (

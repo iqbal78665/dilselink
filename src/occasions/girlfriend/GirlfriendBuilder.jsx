@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ImagePlus, Plus, Puzzle, Trash2 } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import BuilderShell from '../../components/builder/BuilderShell.jsx';
 import SparkHelper from '../../components/builder/SparkHelper.jsx';
 import PinSetupStep from '../../components/builder/PinSetupStep.jsx';
 import ShareGiftModal from '../../components/reveal/ShareGiftModal.jsx';
-import { GENERATED_IMAGES, getOccasionById } from '../../data/occasions.js';
+import { getOccasionById } from '../../data/occasions.js';
 import {
   buildShareUrls,
   clearDraft,
@@ -13,7 +13,6 @@ import {
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
-import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 const VIBES = [
   'Soft & quiet',
@@ -46,16 +45,12 @@ const STEP_META = [
     subtitle: 'Pick the mood that fits you two best and your special date.',
   },
   {
-    title: 'Curate up to 8 favorite photos',
-    subtitle: 'Mark one special photo to become a playable puzzle inside the museum.',
-  },
-  {
     title: 'Pin 3–5 Reasons I Love You',
     subtitle: 'Each note becomes a tap-to-flip card on the Museum Note Wall.',
   },
   {
     title: 'Write your sealed romantic letter',
-    subtitle: 'Unlocked right after she completes your couple photo puzzle.',
+    subtitle: 'Unlocked after the museum note wall.',
   },
   {
     title: 'Seal your promises checklist',
@@ -84,8 +79,6 @@ export default function GirlfriendBuilder({
   );
   const [vibe, setVibe] = useState('Still butterflies');
   const [startDate, setStartDate] = useState('2024-02-14');
-  const [photos, setPhotos] = useState(occasion.defaultPhotos);
-  const [puzzlePhotoIndex, setPuzzlePhotoIndex] = useState(0);
   const [loveNotes, setLoveNotes] = useState(DEFAULT_LOVE_NOTES);
   const [message, setMessage] = useState(occasion.defaultMessage);
   const [promises, setPromises] = useState(CURATED_PROMISES.slice(0, 3));
@@ -95,7 +88,6 @@ export default function GirlfriendBuilder({
   const [pin, setPin] = useState('1402');
   const [pinHint, setPinHint] = useState(occasion.defaultPinHint);
 
-  const [uploadError, setUploadError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [savedGift, setSavedGift] = useState(null);
@@ -122,8 +114,6 @@ export default function GirlfriendBuilder({
       museumSubtitle,
       vibe,
       startDate,
-      photos,
-      puzzlePhotoIndex,
       loveNotes,
       message,
       promises,
@@ -138,8 +128,6 @@ export default function GirlfriendBuilder({
     museumSubtitle,
     vibe,
     startDate,
-    photos,
-    puzzlePhotoIndex,
     loveNotes,
     message,
     promises,
@@ -157,12 +145,6 @@ export default function GirlfriendBuilder({
       if (pendingDraft.museumSubtitle) setMuseumSubtitle(pendingDraft.museumSubtitle);
       if (pendingDraft.vibe) setVibe(pendingDraft.vibe);
       if (pendingDraft.startDate) setStartDate(pendingDraft.startDate);
-      if (Array.isArray(pendingDraft.photos) && pendingDraft.photos.length > 0) {
-        setPhotos(pendingDraft.photos);
-      }
-      if (typeof pendingDraft.puzzlePhotoIndex === 'number') {
-        setPuzzlePhotoIndex(pendingDraft.puzzlePhotoIndex);
-      }
       if (Array.isArray(pendingDraft.loveNotes)) setLoveNotes(pendingDraft.loveNotes);
       if (pendingDraft.message) setMessage(pendingDraft.message);
       if (Array.isArray(pendingDraft.promises)) setPromises(pendingDraft.promises);
@@ -182,31 +164,10 @@ export default function GirlfriendBuilder({
     setMuseumSubtitle('A quiet corner of the internet built just for us');
     setVibe('Still butterflies');
     setStartDate('2024-02-14');
-    setPhotos(occasion.defaultPhotos);
-    setPuzzlePhotoIndex(0);
     setLoveNotes(DEFAULT_LOVE_NOTES);
     setMessage(occasion.defaultMessage);
     setPromises(CURATED_PROMISES.slice(0, 3));
     setUsePin(false);
-  };
-
-  const handlePhotoUpload = async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    setUploadError('');
-    try {
-      const slotsLeft = Math.max(0, 8 - photos.length);
-      const compressed = await Promise.all(
-        files.slice(0, slotsLeft || 8).map(async (file) => ({
-          url: await uploadImageToCloud(file),
-          caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 34) || 'Us together',
-        }))
-      );
-      setPhotos((prev) => [...prev, ...compressed].slice(0, 8));
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected photos.');
-    }
-    e.target.value = '';
   };
 
   const togglePromise = (text) => {
@@ -226,9 +187,6 @@ export default function GirlfriendBuilder({
 
   const buildGiftPayload = (existingId) => {
     const cleanPin = usePin ? pin.replace(/\D/g, '').slice(0, 6) : '';
-    const safePuzzleIdx =
-      puzzlePhotoIndex >= 0 && puzzlePhotoIndex < photos.length ? puzzlePhotoIndex : 0;
-
     return {
       id: existingId || generateGiftId(),
       occasion: 'girlfriend',
@@ -237,14 +195,12 @@ export default function GirlfriendBuilder({
       museumSubtitle: museumSubtitle.trim() || 'A quiet corner of the internet built just for us',
       vibe,
       startDate,
-      photos: photos.length > 0 ? photos : [{ url: GENERATED_IMAGES.girlfriend, caption: 'Us' }],
-      puzzlePhotoIndex: safePuzzleIdx,
       loveNotes: loveNotes.map((n) => n.trim()).filter(Boolean),
       message: message.trim() || occasion.defaultMessage,
       promises: promises.length > 0 ? promises : CURATED_PROMISES.slice(0, 3),
       pin: cleanPin.length === 4 || cleanPin.length === 6 ? cleanPin : '',
       pinHint: usePin ? pinHint.trim() : '',
-      stages: ['bow', 'tree', 'door', 'gallery', 'puzzle', 'letter', 'promises'],
+      stages: ['bow', 'tree', 'door', 'letter', 'promises'],
     };
   };
 
@@ -294,7 +250,7 @@ export default function GirlfriendBuilder({
               Vibe: <strong className="text-[var(--text-main)]">{vibe}</strong> · Since {startDate || 'Day 1'}
             </p>
             <p>
-              {photos.length} photos · {loveNotes.filter(Boolean).length} love notes ·{' '}
+              {loveNotes.filter(Boolean).length} love notes ·{' '}
               {promises.length} promises
             </p>
           </>
@@ -394,103 +350,8 @@ export default function GirlfriendBuilder({
           </div>
         )}
 
-        {/* STEP 3: Curated Photos (up to 8 + secret puzzle photo) */}
-        {stepIndex === 2 && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs font-medium text-[var(--text-muted)]">
-                {photos.length} of 8 photos · Tap <strong className="text-[var(--color-primary-text)]">Puzzle</strong> on 1 favorite photo
-              </p>
-              {photos.length < 8 && (
-                <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-soft)] hover:bg-[var(--bg-soft-hover)] border border-[var(--color-accent)]/30 text-[var(--color-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                  <ImagePlus className="w-4 h-4 text-[var(--color-primary-text)]" aria-hidden="true" />
-                  <span>Upload photos</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handlePhotoUpload}
-                    className="sr-only"
-                  />
-                </label>
-              )}
-            </div>
-
-            {uploadError && <p className="text-xs text-[var(--color-primary-text)]">{uploadError}</p>}
-
-            <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-              {photos.map((photo, idx) => {
-                const isPuzzle = idx === puzzlePhotoIndex;
-                return (
-                  <div
-                    key={idx}
-                    className={`flex flex-wrap sm:flex-nowrap items-center gap-2.5 p-2.5 rounded-2xl border ${
-                      isPuzzle
-                        ? 'bg-[var(--bg-soft)] border-[var(--color-primary)]/50'
-                        : 'bg-[var(--bg-page)] border-[var(--border-main)]'
-                    }`}
-                  >
-                    <div className="w-14 h-14 aspect-square rounded-xl overflow-hidden shrink-0">
-                      <img
-                        src={photo.url}
-                        alt={photo.caption || 'Memory'}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-center"
-                      />
-                    </div>
-                    <input
-                      type="text"
-                      maxLength={38}
-                      value={photo.caption}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setPhotos((prev) =>
-                          prev.map((p, i) => (i === idx ? { ...p, caption: val } : p))
-                        );
-                      }}
-                      placeholder="Photo caption..."
-                      className="flex-1 min-w-[140px] min-h-[44px] px-3 py-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-input)] focus:border-[var(--color-primary)] focus:outline-none text-xs text-[var(--text-main)]"
-                    />
-                    <div className="flex items-center gap-1.5 ml-auto shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setPuzzlePhotoIndex(idx)}
-                        className={`min-h-[44px] px-3 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer ${
-                          isPuzzle
-                            ? 'bg-[var(--color-primary)] text-[var(--color-primary-contrast)]'
-                            : 'bg-[var(--bg-surface)] border border-[var(--border-main)] text-[var(--text-sub)] hover:border-[var(--color-primary)]/50'
-                        }`}
-                      >
-                        <Puzzle className="w-3 h-3" aria-hidden="true" />
-                        <span>{isPuzzle ? 'Puzzle ★' : 'Set puzzle'}</span>
-                      </button>
-                      {photos.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPhotos((prev) => prev.filter((_, i) => i !== idx));
-                            if (idx === puzzlePhotoIndex) {
-                              setPuzzlePhotoIndex(0);
-                            } else if (idx < puzzlePhotoIndex) {
-                              setPuzzlePhotoIndex((p) => Math.max(0, p - 1));
-                            }
-                          }}
-                          aria-label="Remove photo"
-                          className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--color-primary-text)] cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {/* STEP 4: Reasons I Love You Note Wall */}
-        {stepIndex === 3 && (
+        {stepIndex === 2 && (
           <div className="space-y-3.5">
             {loveNotes.map((note, idx) => (
               <div key={idx} className="space-y-1.5">
@@ -549,7 +410,7 @@ export default function GirlfriendBuilder({
         )}
 
         {/* STEP 5: Romantic Sealed Letter */}
-        {stepIndex === 4 && (
+        {stepIndex === 3 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--text-sub)]">
@@ -571,7 +432,7 @@ export default function GirlfriendBuilder({
         )}
 
         {/* STEP 6: Our Promises Checklist */}
-        {stepIndex === 5 && (
+        {stepIndex === 4 && (
           <div className="space-y-4">
             <div className="space-y-2">
               {Array.from(new Set([...CURATED_PROMISES, ...promises])).map((item) => {
@@ -629,7 +490,7 @@ export default function GirlfriendBuilder({
         )}
 
         {/* STEP 7: PIN Lock & Share */}
-        {stepIndex === 6 && (
+        {stepIndex === 5 && (
           <PinSetupStep
             theirName={theirName || 'her'}
             usePin={usePin}

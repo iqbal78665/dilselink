@@ -3,8 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Heart,
   RotateCcw,
   Sparkles,
@@ -14,11 +12,9 @@ import PinGate from '../../components/reveal/PinGate.jsx';
 import PostcardIntroStage from '../../components/reveal/PostcardIntroStage.jsx';
 import BowArrowStage from '../../components/reveal/BowArrowStage.jsx';
 import HeartTreeStage from '../../components/reveal/HeartTreeStage.jsx';
-import PhotoPuzzleStage from '../../components/reveal/PhotoPuzzleStage.jsx';
 import SealedLetterStage from '../../components/reveal/SealedLetterStage.jsx';
 import FinalShareCard from '../../components/reveal/FinalShareCard.jsx';
 import RevealAtmosphere from '../../components/reveal/RevealAtmosphere.jsx';
-import { GENERATED_IMAGES } from '../../data/occasions.js';
 import {
   playCelebrationChime,
   playDoorKnock,
@@ -175,7 +171,7 @@ function RoseCascadeCoupleIntro({ gift, onContinue }) {
         {/* Stationery Quote Card with Pastel Marker Highlights */}
         <div className="rounded-3xl bg-[#fffdf7] text-[#1c1619] p-6 sm:p-8 border border-[#f3d0df] shadow-xl space-y-3">
           <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#7e1d4b]">
-            The Museum of {gift?.theirName}
+            This is for you  {gift?.theirName}
           </h2>
           <p className="text-base sm:text-lg text-[#4a363e] leading-relaxed">
             You are my <span className="marker-gold font-semibold">smile</span>, my quiet{' '}
@@ -305,12 +301,7 @@ function KnockDoorStage({ theirName, onOpen }) {
   );
 }
 
-function MuseumGalleryAndNotes({ gift, onContinue }) {
-  const photos =
-    Array.isArray(gift?.photos) && gift.photos.length > 0
-      ? gift.photos
-      : [{ url: GENERATED_IMAGES.girlfriend, caption: 'My favorite chapter' }];
-
+function MuseumNotesStage({ gift, onContinue }) {
   const notes =
     Array.isArray(gift?.loveNotes) && gift.loveNotes.length > 0
       ? gift.loveNotes
@@ -320,7 +311,6 @@ function MuseumGalleryAndNotes({ gift, onContinue }) {
           'Your random voice notes during busy days',
         ];
 
-  const [photoIdx, setPhotoIdx] = useState(0);
   const [flippedNotes, setFlippedNotes] = useState([]);
 
   const toggleNote = (i) => {
@@ -330,76 +320,14 @@ function MuseumGalleryAndNotes({ gift, onContinue }) {
     );
   };
 
-  const currentPhoto = photos[photoIdx] || photos[0];
-
   return (
     <RevealAtmosphere variant="blush-peach" withFloatingHearts>
       <div className="w-full max-w-3xl mx-auto space-y-6">
-        <div className="rounded-3xl bg-[#fffdf9]/95 border border-[#f3d0df] p-6 sm:p-8 text-center shadow-xl">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#be123c] font-semibold mb-1.5">
-            Wing 01 · Polaroid Hall
-          </p>
-          <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1c1619] mb-5">
-            Moments with {gift?.theirName}
-          </h2>
-
-          <div className="max-w-[290px] mx-auto">
-            <div
-              className="washi-tape w-24 h-6 mx-auto -mb-3 relative z-10 rotate-[-2deg]"
-              aria-hidden="true"
-            />
-            <div className="bg-white p-3.5 pb-5 rounded-xl border border-[#e6d6c6] shadow-md">
-              <div className="relative aspect-square rounded-md overflow-hidden bg-[#f5ebe0]">
-                <img
-                  src={currentPhoto.url}
-                  alt=""
-                  aria-hidden="true"
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 w-full h-full object-cover object-center blur-md scale-110 opacity-30"
-                />
-                <img
-                  src={currentPhoto.url}
-                  alt={currentPhoto.caption || 'Museum memory'}
-                  referrerPolicy="no-referrer"
-                  className="relative z-10 w-full h-full object-contain object-center"
-                />
-              </div>
-              <p className="font-handwritten text-2xl text-[#1c1619] mt-3 leading-snug">
-                {currentPhoto.caption || 'Us'}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5 flex items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => setPhotoIdx((i) => Math.max(0, i - 1))}
-              disabled={photoIdx === 0}
-              className="min-h-[44px] min-w-[44px] rounded-full border border-[#e6d8cc] flex items-center justify-center text-[#5c4650] disabled:opacity-35 cursor-pointer"
-              aria-label="Previous memory"
-            >
-              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-            </button>
-            <span className="text-xs font-medium text-[#6f5e63] tabular-nums">
-              {photoIdx + 1} of {photos.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPhotoIdx((i) => Math.min(photos.length - 1, i + 1))}
-              disabled={photoIdx >= photos.length - 1}
-              className="min-h-[44px] min-w-[44px] rounded-full border border-[#e6d8cc] flex items-center justify-center text-[#5c4650] disabled:opacity-35 cursor-pointer"
-              aria-label="Next memory"
-            >
-              <ChevronRight className="w-5 h-5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
         {/* Tap-to-flip Note Wall */}
         <div className="rounded-3xl bg-[#fffdf9]/95 border border-[#f3d0df] p-6 sm:p-8 shadow-xl">
           <div className="text-center mb-5">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#9a4d04] font-semibold mb-1">
-              Wing 02 · Note Wall
+              Museum · Note Wall
             </p>
             <h3 className="font-serif-editorial text-2xl font-semibold text-[#1c1619]">
               Tap each note to flip it
@@ -445,7 +373,7 @@ function MuseumGalleryAndNotes({ gift, onContinue }) {
               onClick={onContinue}
               className="min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-[#e11d48] to-[#be123c] hover:from-[#be123c] hover:to-[#9f1239] text-white text-sm font-semibold inline-flex items-center gap-2 shadow-lg cursor-pointer"
             >
-              <span>Unlock the 3×3 puzzle</span>
+              <span>Continue to your sealed letter</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -604,8 +532,7 @@ export default function GirlfriendReveal({ gift, onCreateOwn }) {
     'bow',
     'tree',
     'door',
-    'gallery',
-    'puzzle',
+    'notes',
     'letter',
     'promises',
   ];
@@ -613,11 +540,6 @@ export default function GirlfriendReveal({ gift, onCreateOwn }) {
 
   const theirName = gift?.theirName || 'Ananya';
   const yourName = gift?.yourName || 'Rahul';
-
-  const puzzlePhoto =
-    gift?.photos?.[gift?.puzzlePhotoIndex ?? 0]?.url ||
-    gift?.photos?.[0]?.url ||
-    GENERATED_IMAGES.girlfriend;
 
   const handleReplay = () => {
     setStageIdx(0);
@@ -668,19 +590,8 @@ export default function GirlfriendReveal({ gift, onCreateOwn }) {
         {current === 'door' && (
           <KnockDoorStage theirName={theirName} onOpen={() => setStageIdx(5)} />
         )}
-        {current === 'gallery' && (
-          <MuseumGalleryAndNotes gift={gift} onContinue={() => setStageIdx(6)} />
-        )}
-        {current === 'puzzle' && (
-          <RevealAtmosphere variant="rose-velvet">
-            <PhotoPuzzleStage
-              imageUrl={puzzlePhoto}
-              theirName={theirName}
-              gridSize={3}
-              completeLabel="Open your sealed letter"
-              onComplete={() => setStageIdx(7)}
-            />
-          </RevealAtmosphere>
+        {current === 'notes' && (
+          <MuseumNotesStage gift={gift} onContinue={() => setStageIdx(6)} />
         )}
         {current === 'letter' && (
           <RevealAtmosphere variant="plum-bokeh" withConfetti>
@@ -695,7 +606,7 @@ export default function GirlfriendReveal({ gift, onCreateOwn }) {
               <div className="text-center">
                 <button
                   type="button"
-                  onClick={() => setStageIdx(8)}
+                  onClick={() => setStageIdx(7)}
                   className="min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-[#e11d48] to-[#be123c] hover:from-[#be123c] hover:to-[#9f1239] text-white text-sm font-semibold inline-flex items-center gap-2 shadow-xl cursor-pointer"
                 >
                   <span>Open Our Promises parchment</span>

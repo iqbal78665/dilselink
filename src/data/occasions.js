@@ -4,7 +4,6 @@ export const GENERATED_IMAGES = {
   bestfriend: '/src/assets/images/polaroid_bestfriends_coffee_1797097260300.jpg',
   anniversary: '/src/assets/images/polaroid_anniversary_keepsakes_1797097260120.jpg',
   proposal: '/src/assets/images/polaroid_proposal_roses_1797097259647.jpg',
-  puzzle: '/src/assets/images/polaroid_puzzle_meadow_1797097260730.jpg',
 };
 
 export const OCCASIONS = [
@@ -14,7 +13,7 @@ export const OCCASIONS = [
     shortLabel: 'Birthday',
     cardTitle: 'Birthday Keepsake',
     polaroidCaption: 'Make a wish first',
-    description: 'A glowing birthday cake candle to blow out, blooming heart tree, and a wax-sealed letter.',
+    description: 'A glowing birthday cake candle to blow out, five balloon messages, and a wax-sealed letter.',
     tapeTint: 'rgba(253, 230, 138, 0.72)',
     tilt: '-2.5deg',
     accent: '#7e1d4b',
@@ -23,10 +22,6 @@ export const OCCASIONS = [
     defaultMessage:
       "Happy Birthday! Another year of late-night laughs, spontaneous coffee runs, and moments I wouldn't trade for anything. Make a quiet wish before you finish reading—I hope this year brings you everything you've been hoping for.",
     defaultPinHint: 'Your birth year or our lucky 4 digits',
-    defaultPhotos: [
-      { url: GENERATED_IMAGES.birthday, caption: 'Your birthday wish' },
-      { url: GENERATED_IMAGES.bestfriend, caption: 'Afternoon coffee & cake' },
-    ],
   },
   {
     id: 'girlfriend',
@@ -34,20 +29,15 @@ export const OCCASIONS = [
     shortLabel: 'Girlfriend',
     cardTitle: 'Museum of Us',
     polaroidCaption: 'Museum of Us',
-    description: 'Cupid’s bow mini-game, your favorite polaroid memories, and a keepsake letter.',
+    description: 'Cupid’s bow mini-game, a blooming heart tree, and a keepsake letter.',
     tapeTint: 'rgba(245, 235, 224, 0.85)',
     tilt: '2deg',
     accent: '#7e1d4b',
     image: GENERATED_IMAGES.girlfriend,
-    defaultStages: ['bow', 'gallery', 'tree', 'letter'],
+    defaultStages: ['bow', 'tree', 'letter'],
     defaultMessage:
-      'Every ordinary Tuesday feels softer because you are in it. I tucked a few of my favorite memories of us inside this little link so you always have them in your pocket whenever you need a smile.',
+      'Every ordinary Tuesday feels softer because you are in it. I tucked a few of my favorite words inside this little link so you always have them in your pocket whenever you need a smile.',
     defaultPinHint: 'The month & day we first met (e.g. 1402)',
-    defaultPhotos: [
-      { url: GENERATED_IMAGES.girlfriend, caption: 'Sparklers at dusk' },
-      { url: GENERATED_IMAGES.proposal, caption: 'Roses on our table' },
-      { url: GENERATED_IMAGES.puzzle, caption: 'Sunday meadow picnic' },
-    ],
   },
   {
     id: 'bestfriend',
@@ -55,19 +45,15 @@ export const OCCASIONS = [
     shortLabel: 'Best friend',
     cardTitle: 'Best Friend Capsule',
     polaroidCaption: 'Always in my corner',
-    description: 'Bloom a heart-balloon tree, unlock shared Polaroids, and read a real thank-you note.',
+    description: 'Bloom a heart-balloon tree, answer a friendship vibe-check quiz, and read a real thank-you note.',
     tapeTint: 'rgba(254, 215, 170, 0.75)',
     tilt: '-1.8deg',
     accent: '#d97706',
     image: GENERATED_IMAGES.bestfriend,
-    defaultStages: ['tree', 'gallery', 'letter'],
+    defaultStages: ['tree', 'letter'],
     defaultMessage:
       'To the person who answers every chaotic voice note and knows my coffee order better than I do: thank you for showing up, laughing too loud with me, and making life lighter every single week.',
     defaultPinHint: 'The year we became inseparable',
-    defaultPhotos: [
-      { url: GENERATED_IMAGES.bestfriend, caption: 'Our weekend ritual' },
-      { url: GENERATED_IMAGES.puzzle, caption: 'No plans, just sunshine' },
-    ],
   },
   {
     id: 'anniversary',
@@ -80,14 +66,10 @@ export const OCCASIONS = [
     tilt: '2.4deg',
     accent: '#7e1d4b',
     image: GENERATED_IMAGES.anniversary,
-    defaultStages: ['bow', 'tree', 'gallery', 'letter'],
+    defaultStages: ['bow', 'tree', 'counter', 'voiceletter', 'forever'],
     defaultMessage:
       'Happy Anniversary. Looking back at how far we have come, my favorite part is still the quiet moments—morning tea, inside jokes nobody else understands, and building our story one small day at a time.',
     defaultPinHint: 'Our anniversary date (DDMM)',
-    defaultPhotos: [
-      { url: GENERATED_IMAGES.anniversary, caption: 'Pressed flowers & letters' },
-      { url: GENERATED_IMAGES.girlfriend, caption: 'Golden hour together' },
-    ],
   },
   {
     id: 'proposal',
@@ -104,10 +86,6 @@ export const OCCASIONS = [
     defaultMessage:
       'From the very first walk we took, everything started making sense. I wanted to ask you in a way you can keep forever—will you spend all our tomorrows with me?',
     defaultPinHint: 'Our special 4-digit date',
-    defaultPhotos: [
-      { url: GENERATED_IMAGES.proposal, caption: 'Candlelight & roses' },
-      { url: GENERATED_IMAGES.girlfriend, caption: 'Us, always' },
-    ],
   },
   {
     id: 'apology',
@@ -124,28 +102,6 @@ export const OCCASIONS = [
     defaultMessage:
       'I messed up, and I hate that I hurt you. You deserve patience, honesty, and someone who listens before speaking. Take all the time you need—I just wanted you to know how deeply sorry I am.',
     defaultPinHint: 'A number only we know',
-    defaultPhotos: [
-      { url: GENERATED_IMAGES.anniversary, caption: 'Written with a quiet heart' },
-    ],
-  },
-  {
-    id: 'puzzle',
-    label: 'Photo puzzle',
-    shortLabel: 'Photo puzzle',
-    cardTitle: 'Memory Puzzle',
-    polaroidCaption: 'Slide to unlock',
-    description: 'Turn any favorite photo into a tactile 3×3 sliding tile puzzle before the final letter.',
-    tapeTint: 'rgba(209, 250, 229, 0.74)',
-    tilt: '-1.5deg',
-    accent: '#d97706',
-    image: GENERATED_IMAGES.puzzle,
-    defaultStages: ['puzzle', 'letter'],
-    defaultMessage:
-      'You put the pieces back together! Just like this photo, every scattered moment with you turns into my favorite picture once it clicks into place.',
-    defaultPinHint: 'Optional 4-digit secret PIN',
-    defaultPhotos: [
-      { url: GENERATED_IMAGES.puzzle, caption: 'Our meadow afternoon' },
-    ],
   },
 ];
 

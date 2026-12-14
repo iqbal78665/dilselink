@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ImagePlus, Mic, Plus, Square, Trash2 } from 'lucide-react';
+import { Check, Mic, Plus, Square } from 'lucide-react';
 import BuilderShell from '../../components/builder/BuilderShell.jsx';
 import SparkHelper from '../../components/builder/SparkHelper.jsx';
 import PinSetupStep from '../../components/builder/PinSetupStep.jsx';
 import ShareGiftModal from '../../components/reveal/ShareGiftModal.jsx';
-import { GENERATED_IMAGES, getOccasionById } from '../../data/occasions.js';
+import { getOccasionById } from '../../data/occasions.js';
 import {
   buildShareUrls,
   clearDraft,
@@ -13,7 +13,6 @@ import {
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
-import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 const DEFAULT_PROMISES = [
   'Keep dating each other no matter how busy life gets',
@@ -25,10 +24,6 @@ const STEP_META = [
   {
     title: 'Couple names & anniversary date',
     subtitle: 'Your start date powers a real-time ticking counter of every second together.',
-  },
-  {
-    title: '“Then & Now” pair + memory gallery',
-    subtitle: 'Add a Then vs Now comparison pair plus up to 4 favorite photos together.',
   },
   {
     title: 'Record a 45-second voice note (optional)',
@@ -61,9 +56,6 @@ export default function AnniversaryBuilder({
   const [stepIndex, setStepIndex] = useState(0);
 
   const [anniversaryDate, setAnniversaryDate] = useState('2023-02-14');
-  const [thenPhoto, setThenPhoto] = useState(GENERATED_IMAGES.anniversary);
-  const [nowPhoto, setNowPhoto] = useState(GENERATED_IMAGES.girlfriend);
-  const [photos, setPhotos] = useState(occasion.defaultPhotos);
   const [voiceNoteDataUrl, setVoiceNoteDataUrl] = useState('');
   const [message, setMessage] = useState(occasion.defaultMessage);
   const [promises, setPromises] = useState(DEFAULT_PROMISES);
@@ -82,7 +74,6 @@ export default function AnniversaryBuilder({
   const timerRef = useRef(null);
   const chunksRef = useRef([]);
 
-  const [uploadError, setUploadError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [savedGift, setSavedGift] = useState(null);
@@ -107,9 +98,6 @@ export default function AnniversaryBuilder({
       theirName,
       yourName,
       anniversaryDate,
-      thenPhoto,
-      nowPhoto,
-      photos,
       voiceNoteDataUrl,
       message,
       promises,
@@ -122,9 +110,6 @@ export default function AnniversaryBuilder({
     theirName,
     yourName,
     anniversaryDate,
-    thenPhoto,
-    nowPhoto,
-    photos,
     voiceNoteDataUrl,
     message,
     promises,
@@ -165,11 +150,6 @@ export default function AnniversaryBuilder({
       if (pendingDraft.theirName) setTheirName(pendingDraft.theirName);
       if (pendingDraft.yourName) setYourName(pendingDraft.yourName);
       if (pendingDraft.anniversaryDate) setAnniversaryDate(pendingDraft.anniversaryDate);
-      if (pendingDraft.thenPhoto) setThenPhoto(pendingDraft.thenPhoto);
-      if (pendingDraft.nowPhoto) setNowPhoto(pendingDraft.nowPhoto);
-      if (Array.isArray(pendingDraft.photos) && pendingDraft.photos.length > 0) {
-        setPhotos(pendingDraft.photos);
-      }
       if (pendingDraft.voiceNoteDataUrl) setVoiceNoteDataUrl(pendingDraft.voiceNoteDataUrl);
       if (pendingDraft.message) setMessage(pendingDraft.message);
       if (Array.isArray(pendingDraft.promises)) setPromises(pendingDraft.promises);
@@ -187,9 +167,6 @@ export default function AnniversaryBuilder({
     setPendingDraft(null);
     setStepIndex(0);
     setAnniversaryDate('2023-02-14');
-    setThenPhoto(GENERATED_IMAGES.anniversary);
-    setNowPhoto(GENERATED_IMAGES.girlfriend);
-    setPhotos(occasion.defaultPhotos);
     setVoiceNoteDataUrl('');
     setMessage(occasion.defaultMessage);
     setPromises(DEFAULT_PROMISES);
@@ -260,39 +237,6 @@ export default function AnniversaryBuilder({
     }
   };
 
-  const handleComparisonUpload = async (which, e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadError('');
-    try {
-      const url = await uploadImageToCloud(file);
-      if (which === 'then') setThenPhoto(url);
-      else setNowPhoto(url);
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected image.');
-    }
-    e.target.value = '';
-  };
-
-  const handleGalleryUpload = async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    setUploadError('');
-    try {
-      const slotsLeft = Math.max(0, 4 - photos.length);
-      const compressed = await Promise.all(
-        files.slice(0, slotsLeft || 4).map(async (file) => ({
-          url: await uploadImageToCloud(file),
-          caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 32) || 'Us',
-        }))
-      );
-      setPhotos((prev) => [...prev, ...compressed].slice(0, 4));
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected photo.');
-    }
-    e.target.value = '';
-  };
-
   const addCustomPromise = () => {
     const clean = customPromise.trim();
     if (!clean) return;
@@ -310,9 +254,6 @@ export default function AnniversaryBuilder({
       theirName: theirName.trim() || 'Ananya',
       yourName: yourName.trim() || 'Rahul',
       anniversaryDate,
-      thenPhoto,
-      nowPhoto,
-      photos,
       voiceNoteDataUrl,
       message: message.trim() || occasion.defaultMessage,
       promises: promises.length > 0 ? promises : DEFAULT_PROMISES,
@@ -367,10 +308,7 @@ export default function AnniversaryBuilder({
             <p>
               Together since <strong className="text-[var(--text-main)]">{anniversaryDate}</strong>
             </p>
-            <p>
-              Then &amp; Now pair · {photos.length} gallery photos ·{' '}
-              {voiceNoteDataUrl ? 'Voice note attached' : 'No voice note'}
-            </p>
+            <p>{voiceNoteDataUrl ? 'Voice note attached' : 'No voice note'}</p>
           </>
         }
       >
@@ -419,126 +357,8 @@ export default function AnniversaryBuilder({
           </div>
         )}
 
-        {/* STEP 2: Then & Now + Gallery */}
-        {stepIndex === 1 && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)] p-3.5 text-center space-y-2.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent-text)]">
-                  Then Photo
-                </p>
-                <div className="w-full aspect-square rounded-xl overflow-hidden">
-                  <img
-                    src={thenPhoto}
-                    alt="Then comparison"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center"
-                  />
-                </div>
-                <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-main)] text-xs font-semibold text-[var(--color-primary-text)] inline-flex items-center gap-1.5 cursor-pointer">
-                  <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Change Then</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleComparisonUpload('then', e)}
-                    className="sr-only"
-                  />
-                </label>
-              </div>
-
-              <div className="rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)] p-3.5 text-center space-y-2.5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary-text)]">
-                  Now Photo
-                </p>
-                <div className="w-full aspect-square rounded-xl overflow-hidden">
-                  <img
-                    src={nowPhoto}
-                    alt="Now comparison"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center"
-                  />
-                </div>
-                <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-main)] text-xs font-semibold text-[var(--color-primary-text)] inline-flex items-center gap-1.5 cursor-pointer">
-                  <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Change Now</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleComparisonUpload('now', e)}
-                    className="sr-only"
-                  />
-                </label>
-              </div>
-            </div>
-
-            {uploadError && <p className="text-xs text-[var(--color-primary-text)]">{uploadError}</p>}
-
-            <div className="space-y-3 pt-2 border-t border-[var(--border-subtle)]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--text-sub)]">
-                  Extra Gallery Photos ({photos.length}/4)
-                </span>
-                {photos.length < 4 && (
-                  <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-soft)] hover:bg-[var(--bg-soft-hover)] border border-[var(--color-accent)]/30 text-[var(--color-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                    <ImagePlus className="w-3.5 h-3.5 text-[var(--color-primary-text)]" aria-hidden="true" />
-                    <span>Add photos</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={handleGalleryUpload}
-                      className="sr-only"
-                    />
-                  </label>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {photos.map((p, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-2.5 p-2 rounded-xl bg-[var(--bg-page)] border border-[var(--border-main)]"
-                  >
-                    <div className="w-12 h-12 aspect-square rounded-lg overflow-hidden shrink-0">
-                      <img
-                        src={p.url}
-                        alt={p.caption || 'Memory'}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover object-center"
-                      />
-                    </div>
-                    <input
-                      type="text"
-                      maxLength={30}
-                      value={p.caption}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setPhotos((prev) =>
-                          prev.map((item, i) => (i === idx ? { ...item, caption: val } : item))
-                        );
-                      }}
-                      className="flex-1 min-w-0 min-h-[44px] text-xs bg-[var(--bg-surface)] px-2.5 py-1.5 rounded-lg border border-[var(--border-input)] text-[var(--text-main)]"
-                    />
-                    {photos.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
-                        aria-label="Remove photo"
-                        className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--color-primary-text)] cursor-pointer shrink-0"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* STEP 3: 45-Second Voice Note Recorder */}
-        {stepIndex === 2 && (
+        {stepIndex === 1 && (
           <div className="rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)] p-5 sm:p-6 text-center space-y-4">
             <div className="w-14 h-14 mx-auto rounded-full bg-[var(--bg-soft)] border border-[var(--color-accent)]/30 text-[var(--color-primary-text)] flex items-center justify-center">
               <Mic className="w-6 h-6" aria-hidden="true" />
@@ -609,7 +429,7 @@ export default function AnniversaryBuilder({
         )}
 
         {/* STEP 4: Anniversary Letter */}
-        {stepIndex === 3 && (
+        {stepIndex === 2 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--text-sub)]">
@@ -631,7 +451,7 @@ export default function AnniversaryBuilder({
         )}
 
         {/* STEP 5: Promises for the Next Chapter */}
-        {stepIndex === 4 && (
+        {stepIndex === 3 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--text-sub)]">
@@ -708,7 +528,7 @@ export default function AnniversaryBuilder({
         )}
 
         {/* STEP 6 */}
-        {stepIndex === 5 && (
+        {stepIndex === 4 && (
           <PinSetupStep
             theirName={theirName || 'them'}
             usePin={usePin}

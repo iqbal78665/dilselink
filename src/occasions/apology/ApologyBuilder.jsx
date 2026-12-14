@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ImagePlus } from 'lucide-react';
 import BuilderShell from '../../components/builder/BuilderShell.jsx';
 import SparkHelper from '../../components/builder/SparkHelper.jsx';
 import PinSetupStep from '../../components/builder/PinSetupStep.jsx';
 import ShareGiftModal from '../../components/reveal/ShareGiftModal.jsx';
-import { GENERATED_IMAGES, getOccasionById } from '../../data/occasions.js';
+import { getOccasionById } from '../../data/occasions.js';
 import {
   buildShareUrls,
   clearDraft,
@@ -13,7 +12,6 @@ import {
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
-import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 const SITUATIONS = [
   'I said something hurtful',
@@ -30,10 +28,6 @@ const STEP_META = [
   {
     title: 'Write an honest apology letter',
     subtitle: 'Need help starting? Tap Spark ideas for sincere English & Hinglish notes.',
-  },
-  {
-    title: 'Add an optional favorite photo',
-    subtitle: 'A quiet reminder of the good moments you share together.',
   },
   {
     title: 'Make one concrete promise to do better',
@@ -59,8 +53,6 @@ export default function ApologyBuilder({
 
   const [apologyReason, setApologyReason] = useState(SITUATIONS[0]);
   const [message, setMessage] = useState(occasion.defaultMessage);
-  const [photoUrl, setPhotoUrl] = useState(GENERATED_IMAGES.anniversary);
-  const [photoCaption, setPhotoCaption] = useState('You mean so much to me');
   const [promiseLine, setPromiseLine] = useState(
     'I will pause and listen before reacting next time'
   );
@@ -69,7 +61,6 @@ export default function ApologyBuilder({
   const [pin, setPin] = useState('1402');
   const [pinHint, setPinHint] = useState(occasion.defaultPinHint);
 
-  const [uploadError, setUploadError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [savedGift, setSavedGift] = useState(null);
@@ -95,8 +86,6 @@ export default function ApologyBuilder({
       yourName,
       apologyReason,
       message,
-      photoUrl,
-      photoCaption,
       promiseLine,
       usePin,
       pin,
@@ -108,8 +97,6 @@ export default function ApologyBuilder({
     yourName,
     apologyReason,
     message,
-    photoUrl,
-    photoCaption,
     promiseLine,
     usePin,
     pin,
@@ -124,8 +111,6 @@ export default function ApologyBuilder({
       if (pendingDraft.yourName) setYourName(pendingDraft.yourName);
       if (pendingDraft.apologyReason) setApologyReason(pendingDraft.apologyReason);
       if (pendingDraft.message) setMessage(pendingDraft.message);
-      if (pendingDraft.photoUrl) setPhotoUrl(pendingDraft.photoUrl);
-      if (pendingDraft.photoCaption) setPhotoCaption(pendingDraft.photoCaption);
       if (pendingDraft.promiseLine) setPromiseLine(pendingDraft.promiseLine);
       if (typeof pendingDraft.usePin === 'boolean') setUsePin(pendingDraft.usePin);
       if (pendingDraft.pin) setPin(pendingDraft.pin);
@@ -142,22 +127,8 @@ export default function ApologyBuilder({
     setStepIndex(0);
     setApologyReason(SITUATIONS[0]);
     setMessage(occasion.defaultMessage);
-    setPhotoUrl(GENERATED_IMAGES.anniversary);
     setPromiseLine('I will pause and listen before reacting next time');
     setUsePin(false);
-  };
-
-  const handlePhotoUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadError('');
-    try {
-      const url = await uploadImageToCloud(file);
-      setPhotoUrl(url);
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected image.');
-    }
-    e.target.value = '';
   };
 
   const buildGiftPayload = (existingId) => {
@@ -169,7 +140,6 @@ export default function ApologyBuilder({
       yourName: yourName.trim() || 'Rahul',
       apologyReason: apologyReason.trim() || SITUATIONS[0],
       message: message.trim() || occasion.defaultMessage,
-      photos: [{ url: photoUrl, caption: photoCaption }],
       promiseLine: promiseLine.trim() || 'I will listen with patience and care',
       pin: cleanPin.length === 4 || cleanPin.length === 6 ? cleanPin : '',
       pinHint: usePin ? pinHint.trim() : '',
@@ -315,43 +285,8 @@ export default function ApologyBuilder({
           </div>
         )}
 
-        {/* STEP 3: Optional Photo */}
-        {stepIndex === 2 && (
-          <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)]">
-            <div className="w-28 h-28 aspect-square rounded-xl overflow-hidden shrink-0 border border-[var(--border-input)]">
-              <img
-                src={photoUrl}
-                alt="Memory"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
-            <div className="flex-1 w-full space-y-2.5">
-              <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-soft)] hover:bg-[var(--bg-soft-hover)] border border-[var(--border-main)] text-[var(--color-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                <ImagePlus className="w-4 h-4 text-[var(--color-primary-text)]" aria-hidden="true" />
-                <span>Upload photo</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="sr-only"
-                />
-              </label>
-              <input
-                type="text"
-                maxLength={40}
-                value={photoCaption}
-                onChange={(e) => setPhotoCaption(e.target.value)}
-                placeholder="Caption..."
-                className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-input)] focus:border-[var(--color-primary)] focus:outline-none text-xs text-[var(--text-main)]"
-              />
-              {uploadError && <p className="text-xs text-[var(--color-primary-text)]">{uploadError}</p>}
-            </div>
-          </div>
-        )}
-
         {/* STEP 4: Promise Line */}
-        {stepIndex === 3 && (
+        {stepIndex === 2 && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-[var(--text-sub)]">
@@ -373,7 +308,7 @@ export default function ApologyBuilder({
         )}
 
         {/* STEP 5: PIN & Share */}
-        {stepIndex === 4 && (
+        {stepIndex === 3 && (
           <PinSetupStep
             theirName={theirName || 'them'}
             usePin={usePin}

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Award, Check, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { Award, Check, Plus } from 'lucide-react';
 import BuilderShell from '../../components/builder/BuilderShell.jsx';
 import SparkHelper from '../../components/builder/SparkHelper.jsx';
 import PinSetupStep from '../../components/builder/PinSetupStep.jsx';
@@ -13,7 +13,6 @@ import {
   saveDraft,
   saveGiftLocally,
 } from '../../utils/giftLinkEngine.js';
-import { uploadImageToCloud } from '../../utils/imageUpload.js';
 
 const DEFAULT_JOKES = [
   'Certified 2 AM Voice Note Listener',
@@ -29,10 +28,6 @@ const STEP_META = [
   {
     title: 'Pick inside-joke superlative awards',
     subtitle: 'We turn these into golden friendship trophies during their reveal.',
-  },
-  {
-    title: 'Add up to 5 chaotic & favorite photos',
-    subtitle: 'Upload snapshots with funny captions for the Polaroid memory wall.',
   },
   {
     title: 'Friendship vibe check + hype letter',
@@ -59,7 +54,6 @@ export default function BestFriendBuilder({
   const [vibe, setVibe] = useState('Unfiltered & unstoppable');
   const [insideJokes, setInsideJokes] = useState(DEFAULT_JOKES);
   const [customJoke, setCustomJoke] = useState('');
-  const [photos, setPhotos] = useState(occasion.defaultPhotos);
   const [quizQuestion, setQuizQuestion] = useState('What is our default emergency cure?');
   const [quizOptions, setQuizOptions] = useState([
     'Iced coffee & gossip',
@@ -73,7 +67,6 @@ export default function BestFriendBuilder({
   const [pin, setPin] = useState('2020');
   const [pinHint, setPinHint] = useState(occasion.defaultPinHint);
 
-  const [uploadError, setUploadError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [savedGift, setSavedGift] = useState(null);
@@ -99,7 +92,6 @@ export default function BestFriendBuilder({
       yourName,
       vibe,
       insideJokes,
-      photos,
       quizQuestion,
       quizOptions,
       quizAnswerIndex,
@@ -114,7 +106,6 @@ export default function BestFriendBuilder({
     yourName,
     vibe,
     insideJokes,
-    photos,
     quizQuestion,
     quizOptions,
     quizAnswerIndex,
@@ -132,9 +123,6 @@ export default function BestFriendBuilder({
       if (pendingDraft.yourName) setYourName(pendingDraft.yourName);
       if (pendingDraft.vibe) setVibe(pendingDraft.vibe);
       if (Array.isArray(pendingDraft.insideJokes)) setInsideJokes(pendingDraft.insideJokes);
-      if (Array.isArray(pendingDraft.photos) && pendingDraft.photos.length > 0) {
-        setPhotos(pendingDraft.photos);
-      }
       if (pendingDraft.quizQuestion) setQuizQuestion(pendingDraft.quizQuestion);
       if (Array.isArray(pendingDraft.quizOptions)) setQuizOptions(pendingDraft.quizOptions);
       if (typeof pendingDraft.quizAnswerIndex === 'number') {
@@ -155,28 +143,8 @@ export default function BestFriendBuilder({
     setPendingDraft(null);
     setStepIndex(0);
     setInsideJokes(DEFAULT_JOKES);
-    setPhotos(occasion.defaultPhotos);
     setMessage(occasion.defaultMessage);
     setUsePin(false);
-  };
-
-  const handlePhotoUpload = async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    setUploadError('');
-    try {
-      const slotsLeft = Math.max(0, 5 - photos.length);
-      const compressed = await Promise.all(
-        files.slice(0, slotsLeft || 5).map(async (file) => ({
-          url: await uploadImageToCloud(file),
-          caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 32) || 'Core memory',
-        }))
-      );
-      setPhotos((prev) => [...prev, ...compressed].slice(0, 5));
-    } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'Could not upload the selected photo.');
-    }
-    e.target.value = '';
   };
 
   const addCustomJoke = () => {
@@ -197,7 +165,6 @@ export default function BestFriendBuilder({
       yourName: yourName.trim() || 'Rahul',
       vibe,
       insideJokes: insideJokes.length > 0 ? insideJokes : DEFAULT_JOKES,
-      photos,
       quizQuestion: quizQuestion.trim() || 'What is our default emergency cure?',
       quizOptions,
       quizAnswerIndex,
@@ -250,7 +217,7 @@ export default function BestFriendBuilder({
         hideDefaultFooterNav={stepIndex === STEP_META.length - 1}
         sidebarSummary={
           <>
-            <p>{insideJokes.length} superlative badges · {photos.length} photos</p>
+            <p>{insideJokes.length} superlative badges · Vibe check ready</p>
             <p>{usePin ? 'Secret PIN protected' : 'Open link'}</p>
           </>
         }
@@ -373,73 +340,8 @@ export default function BestFriendBuilder({
           </div>
         )}
 
-        {/* STEP 3: Up to 5 Photos */}
-        {stepIndex === 2 && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[var(--text-muted)]">
-                {photos.length} of 5 photos
-              </span>
-              {photos.length < 5 && (
-                <label className="min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-soft)] hover:bg-[var(--bg-soft-hover)] border border-[var(--border-main)] text-[var(--color-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                  <ImagePlus className="w-4 h-4 text-[var(--color-primary-text)]" aria-hidden="true" />
-                  <span>Upload photos</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handlePhotoUpload}
-                    className="sr-only"
-                  />
-                </label>
-              )}
-            </div>
-            {uploadError && <p className="text-xs text-[var(--color-primary-text)]">{uploadError}</p>}
-
-            <div className="space-y-2.5">
-              {photos.map((p, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center gap-2.5 sm:gap-3 p-2.5 rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)]"
-                >
-                  <div className="w-14 h-14 aspect-square rounded-xl overflow-hidden shrink-0">
-                    <img
-                      src={p.url}
-                      alt={p.caption || 'Memory'}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-center"
-                    />
-                  </div>
-                  <input
-                    type="text"
-                    maxLength={38}
-                    value={p.caption}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setPhotos((prev) =>
-                        prev.map((item, i) => (i === idx ? { ...item, caption: val } : item))
-                      );
-                    }}
-                    className="flex-1 min-w-0 min-h-[44px] px-3 py-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-input)] text-xs text-[var(--text-main)]"
-                  />
-                  {photos.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
-                      aria-label="Remove photo"
-                      className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--color-primary-text)] cursor-pointer shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* STEP 4: Quiz & Hype Letter */}
-        {stepIndex === 3 && (
+        {stepIndex === 2 && (
           <div className="space-y-5">
             <div className="rounded-2xl bg-[var(--bg-page)] border border-[var(--border-main)] p-4 space-y-3">
               <p className="text-xs font-semibold text-[var(--color-primary-text)] uppercase tracking-wider">
@@ -503,7 +405,7 @@ export default function BestFriendBuilder({
         )}
 
         {/* STEP 5 */}
-        {stepIndex === 4 && (
+        {stepIndex === 3 && (
           <PinSetupStep
             theirName={theirName || 'them'}
             usePin={usePin}

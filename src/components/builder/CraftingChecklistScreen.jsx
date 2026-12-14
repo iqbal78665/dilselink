@@ -11,7 +11,7 @@ function getChecklistItems(gift) {
       return [
         `Polishing the Museum of ${name} brass plaque`,
         'Scattering pink & peach rose petals across the foyer',
-        'Scrambling your favorite photo into a 3×3 secret puzzle',
+        'Preparing the interactive note wall',
         'Pinning your love notes & promises parchment',
         'Sealing the crimson wax envelope with your PIN',
       ];
@@ -19,7 +19,7 @@ function getChecklistItems(gift) {
       return [
         'Setting the live ticking relationship clock',
         'Swirling rose-gold particles & heart padlock',
-        'Framing your Then & Now keepsake comparison',
+        'Preparing the sealed anniversary message',
         'Marking key lines by hand in crimson ink',
         'Preparing the Forever meter & metallic keepsake card',
       ];
@@ -35,7 +35,7 @@ function getChecklistItems(gift) {
       return [
         'Engraving your bestie superlative trophies',
         'Setting up the chaos vibe-check quiz',
-        'Developing Polaroid snapshots with masking tape',
+        'Preparing your bestie keepsake wall',
         'Locking your hype letter in royal wax',
         `Wrapping ${name}'s 100% free surprise link`,
       ];
@@ -46,14 +46,6 @@ function getChecklistItems(gift) {
         'Tucking your chosen ring inside the velvet box',
         'Pressing your love letter in wax',
         'Setting up celebratory fireworks for the big question',
-      ];
-    case 'puzzle':
-      return [
-        'Cutting your memory into smooth sliding tiles',
-        'Scrambling a guaranteed-solvable board',
-        'Hiding your secret message on the other side',
-        'Mixing confetti bursts for the final tile click',
-        `Wrapping ${name}'s interactive puzzle surprise`,
       ];
     case 'birthday':
     default:

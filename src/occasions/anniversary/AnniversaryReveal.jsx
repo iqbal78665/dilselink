@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
@@ -17,7 +17,6 @@ import BowArrowStage from '../../components/reveal/BowArrowStage.jsx';
 import HeartTreeStage from '../../components/reveal/HeartTreeStage.jsx';
 import FinalShareCard from '../../components/reveal/FinalShareCard.jsx';
 import RevealAtmosphere from '../../components/reveal/RevealAtmosphere.jsx';
-import { GENERATED_IMAGES } from '../../data/occasions.js';
 import { playCelebrationChime, playPinTap } from '../../utils/soundEffects.js';
 
 function computeTimeTogether(startDateStr) {
@@ -55,21 +54,8 @@ function computeTimeTogether(startDateStr) {
   };
 }
 
-function getAnniversaryHeadline(dateStr) {
-  const { years } = computeTimeTogether(dateStr);
-  const n = Math.max(1, years);
-  const mod100 = n % 100;
-  const suffix =
-    mod100 >= 11 && mod100 <= 13
-      ? 'th'
-      : n % 10 === 1
-      ? 'st'
-      : n % 10 === 2
-      ? 'nd'
-      : n % 10 === 3
-      ? 'rd'
-      : 'th';
-  return `Happy ${n}${suffix} Anniversary`;
+function getAnniversaryHeadline() {
+  return 'Happy Anniversary';
 }
 
 function SwirlPadlockCurtainsIntro({ gift, onContinue }) {
@@ -290,126 +276,9 @@ function LiveCounterStage({ gift, onContinue }) {
           onClick={onContinue}
           className="min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-[#e11d48] to-[#be123c] hover:from-[#be123c] hover:to-[#9f1239] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-xl"
         >
-          <span>Compare Then &amp; Now</span>
+          <span>Continue to your voice note &amp; letter</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </button>
-      </div>
-    </RevealAtmosphere>
-  );
-}
-
-function ThenAndNowStage({ gift, onContinue }) {
-  const [splitPct, setSplitPct] = useState(50);
-  const thenImg = gift?.thenPhoto || GENERATED_IMAGES.anniversary;
-  const nowImg = gift?.nowPhoto || GENERATED_IMAGES.girlfriend;
-  const gallery =
-    Array.isArray(gift?.photos) && gift.photos.length > 0
-      ? gift.photos
-      : [{ url: GENERATED_IMAGES.anniversary, caption: 'Keepsakes' }];
-
-  const handlePointerMove = (e) => {
-    if (e.buttons !== 1 && e.pointerType === 'mouse') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const pct = ((e.clientX - rect.left) / rect.width) * 100;
-    setSplitPct(Math.max(5, Math.min(95, pct)));
-  };
-
-  return (
-    <RevealAtmosphere variant="blush-peach" withFloatingHearts>
-      <div className="w-full max-w-xl mx-auto">
-        <div className="rounded-3xl bg-[#fffdf9]/95 border border-[#f3d0df] p-6 sm:p-8 text-center shadow-2xl">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#be123c] font-semibold mb-1">
-            Then &amp; Now
-          </p>
-          <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#1c1619] mb-2">
-            Look how far we have come
-          </h2>
-          <p className="text-xs text-[#6f5e63] mb-5">
-            Drag the slider left or right to compare
-          </p>
-
-          <div
-            onPointerDown={handlePointerMove}
-            onPointerMove={handlePointerMove}
-            className="relative mx-auto w-full max-w-[340px] aspect-square rounded-2xl overflow-hidden border border-[#e6d8cc] select-none touch-none cursor-ew-resize shadow-md"
-          >
-            <img
-              src={nowImg}
-              alt="Now"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-center"
-            />
-            <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#120e16]/80 text-white text-[11px] font-semibold">
-              Now
-            </span>
-
-            <div
-              className="absolute inset-0 overflow-hidden"
-              style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
-            >
-              <img
-                src={thenImg}
-                alt="Then"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-center"
-              />
-              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#fffdf9]/90 text-[#1c1619] text-[11px] font-semibold">
-                Then
-              </span>
-            </div>
-
-            <div
-              className="absolute inset-y-0 w-0.5 bg-white shadow"
-              style={{ left: `${splitPct}%` }}
-            >
-              <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white text-[#7e1d4b] shadow-md flex items-center justify-center text-xs font-bold">
-                ⇄
-              </div>
-            </div>
-          </div>
-
-          <div className="max-w-[340px] mx-auto mt-3">
-            <input
-              type="range"
-              min="5"
-              max="95"
-              value={Math.round(splitPct)}
-              onChange={(e) => setSplitPct(Number(e.target.value))}
-              aria-label="Compare Then and Now photos"
-              className="w-full min-h-[44px] touch-none accent-[#e11d48] cursor-pointer"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
-            {gallery.map((item, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl bg-[#fff5f0] p-1.5 border border-[#f3d0df] text-center"
-              >
-                <div className="aspect-square rounded-lg overflow-hidden">
-                  <img
-                    src={item.url}
-                    alt={item.caption || 'Memory'}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center"
-                  />
-                </div>
-                <p className="font-handwritten text-base text-[#1c1619] truncate mt-1">
-                  {item.caption || 'Us'}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={onContinue}
-            className="mt-6 min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-[#e11d48] to-[#be123c] hover:from-[#be123c] hover:to-[#9f1239] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-lg"
-          >
-            <span>Open “Marked by hand” letter</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
       </div>
     </RevealAtmosphere>
   );
@@ -809,7 +678,6 @@ export default function AnniversaryReveal({ gift, onCreateOwn }) {
     'bow',
     'tree',
     'counter',
-    'thennow',
     'voiceletter',
     'forever',
   ];
@@ -817,10 +685,7 @@ export default function AnniversaryReveal({ gift, onCreateOwn }) {
 
   const theirName = gift?.theirName || 'Ananya';
   const yourName = gift?.yourName || 'Rahul';
-  const anniversaryTitle = useMemo(
-    () => getAnniversaryHeadline(gift?.anniversaryDate),
-    [gift?.anniversaryDate]
-  );
+  const anniversaryTitle = getAnniversaryHeadline();
 
   if (!pinPassed) {
     return (
@@ -866,11 +731,8 @@ export default function AnniversaryReveal({ gift, onCreateOwn }) {
         {current === 'counter' && (
           <LiveCounterStage gift={gift} onContinue={() => setStageIdx(5)} />
         )}
-        {current === 'thennow' && (
-          <ThenAndNowStage gift={gift} onContinue={() => setStageIdx(6)} />
-        )}
         {current === 'voiceletter' && (
-          <MarkedByHandVoiceLetterStage gift={gift} onContinue={() => setStageIdx(7)} />
+          <MarkedByHandVoiceLetterStage gift={gift} onContinue={() => setStageIdx(6)} />
         )}
         {current === 'forever' && (
           <ForeverKeepsakeStage

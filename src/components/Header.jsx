@@ -4,7 +4,6 @@ import {
   CalendarHeart,
   Coffee,
   Feather,
-  Grid2X2,
   Heart,
 } from 'lucide-react';
 import { OCCASIONS } from '../data/occasions.js';
@@ -16,7 +15,6 @@ const OCCASION_ICONS = {
   anniversary: CalendarHeart,
   proposal: Heart,
   apology: Feather,
-  puzzle: Grid2X2,
 };
 
 export default function Header({

@@ -9,7 +9,6 @@ import SealedLetterStage from '../../components/reveal/SealedLetterStage.jsx';
 import FinalShareCard from '../../components/reveal/FinalShareCard.jsx';
 import RevealAtmosphere from '../../components/reveal/RevealAtmosphere.jsx';
 import { CAKE_FLAVORS } from './BirthdayBuilder.jsx';
-import { GENERATED_IMAGES } from '../../data/occasions.js';
 import {
   playBalloonPop,
   playCelebrationChime,
@@ -429,11 +428,6 @@ function BalloonPopStage({ gift, onComplete }) {
           'Happy Birthday from the bottom of my heart!',
         ];
 
-  const photos =
-    Array.isArray(gift?.photos) && gift.photos.length > 0
-      ? gift.photos
-      : [{ url: GENERATED_IMAGES.birthday, caption: 'Happy Birthday!' }];
-
   const [poppedIndices, setPoppedIndices] = useState([]);
   const [activeReveal, setActiveReveal] = useState(null);
 
@@ -444,11 +438,9 @@ function BalloonPopStage({ gift, onComplete }) {
     } else {
       playPinTap();
     }
-    const photo = photos[idx % photos.length];
     setActiveReveal({
       idx,
       note: notes[idx],
-      photo,
     });
   };
 
@@ -536,18 +528,8 @@ function BalloonPopStage({ gift, onComplete }) {
               initial={{ opacity: 0, scale: 0.94, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94 }}
-              className="rounded-3xl bg-[#fffdf7]/95 text-[#1c1619] border border-[#f3d0df] p-5 flex flex-col sm:flex-row items-center gap-4 text-left shadow-2xl"
+              className="rounded-3xl bg-[#fffdf7]/95 text-[#1c1619] border border-[#f3d0df] p-5 text-center shadow-2xl"
             >
-              <div className="w-24 h-24 rounded-xl bg-white p-1.5 border border-[#e6d6c6] shadow-xs shrink-0 rotate-[-2deg]">
-                <div className="w-full h-full aspect-square rounded-lg overflow-hidden">
-                  <img
-                    src={activeReveal.photo.url}
-                    alt={activeReveal.photo.caption || 'Memory'}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center"
-                  />
-                </div>
-              </div>
               <div className="space-y-1">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#be123c]">
                   Balloon {activeReveal.idx + 1} Note
@@ -555,9 +537,6 @@ function BalloonPopStage({ gift, onComplete }) {
                 <p className="font-handwritten text-2xl sm:text-3xl text-[#1c1619] leading-snug">
                   “{activeReveal.note}”
                 </p>
-                {activeReveal.photo.caption && (
-                  <p className="text-xs text-[#6f5e63]">{activeReveal.photo.caption}</p>
-                )}
               </div>
             </motion.div>
           )}
