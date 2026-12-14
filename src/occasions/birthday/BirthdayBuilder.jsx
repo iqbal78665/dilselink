@@ -227,7 +227,7 @@ export default function BirthdayBuilder({
       const selected = files.slice(0, slotsLeft || 5);
       const compressed = await Promise.all(
         selected.map(async (file) => ({
-          url: await compressImageFile(file, 480, 0.65),
+          url: await compressImageFile(file, 450, 0.65),
           caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 34) || 'Birthday memory',
         }))
       );

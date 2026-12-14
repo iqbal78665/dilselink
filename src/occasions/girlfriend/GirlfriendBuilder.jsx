@@ -198,7 +198,7 @@ export default function GirlfriendBuilder({
       const slotsLeft = Math.max(0, 8 - photos.length);
       const compressed = await Promise.all(
         files.slice(0, slotsLeft || 8).map(async (file) => ({
-          url: await compressImageFile(file, 480, 0.65),
+          url: await compressImageFile(file, 450, 0.65),
           caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 34) || 'Us together',
         }))
       );

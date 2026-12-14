@@ -412,12 +412,12 @@ export default function ShareGiftModal({
         )}
         {!qrTargetUrl && (
           <p className="mb-4 rounded-xl border border-[var(--border-main)] bg-[var(--bg-soft)] px-3 py-2 text-center text-xs text-[var(--text-muted)]">
-            This gift has more text than a QR code can hold. Share the full link instead.
+            A short QR link is unavailable for this gift. Share the full link instead.
           </p>
         )}
         {qrTargetUrl && (
           <p className="mb-4 text-center text-[11px] text-[var(--text-muted)]">
-            Compact QR links include the names, message, occasion, theme, and PIN. Share the full link for photos and other details.
+            The QR code uses a short gift ID link. Share the full link to include all custom text, photos, and voice notes on any device.
           </p>
         )}
 
@@ -435,7 +435,7 @@ export default function ShareGiftModal({
           />
           {shareUrls.wasTrimmed && (
             <p className="text-[11px] text-[var(--color-accent-text)] bg-[var(--bg-soft)] border border-[var(--color-accent)]/35 rounded-xl px-2.5 py-1.5">
-              Extra heavy media was trimmed from the universal URL so it opens reliably on WhatsApp &amp; Safari.
+              Share links include all custom text and compressed media; very large links may be shortened by some messaging apps.
             </p>
           )}
         </div>

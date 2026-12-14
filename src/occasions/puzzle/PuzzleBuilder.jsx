@@ -131,7 +131,7 @@ export default function PuzzleBuilder({
     if (!file) return;
     setUploadError('');
     try {
-      const dataUrl = await compressImageFile(file, 480, 0.65);
+      const dataUrl = await compressImageFile(file, 450, 0.65);
       setPhotoUrl(dataUrl);
       setPhotoCaption(file.name.replace(/\.[^/.]+$/, '').slice(0, 34) || 'Special moment');
     } catch {

@@ -3,24 +3,6 @@ import { getOccasionById } from '../data/occasions.js';
 
 export const MAX_QR_URL_LENGTH = 179;
 
-const QR_OCCASION_CODES = {
-  birthday: 'b',
-  girlfriend: 'g',
-  bestfriend: 'f',
-  anniversary: 'a',
-  proposal: 'p',
-  apology: 's',
-  puzzle: 'z',
-};
-
-const QR_CODE_OCCASIONS = Object.fromEntries(
-  Object.entries(QR_OCCASION_CODES).map(([occasion, code]) => [code, occasion])
-);
-const QR_THEME_CODES = { royal: 'r', blush: 'b', midnight: 'm' };
-const QR_CODE_THEMES = Object.fromEntries(
-  Object.entries(QR_THEME_CODES).map(([theme, code]) => [code, theme])
-);
-
 export const QR_CARD_STYLES = [
   {
     id: 'heart-frame',
@@ -67,52 +49,15 @@ export function getDefaultQrStyleForOccasion(occasionId) {
   return match ? match.id : 'heart-frame';
 }
 
-function encodeQrText(value) {
-  return encodeURIComponent(String(value || '').replace(/~/g, ' ').replace(/\s+/g, ' ').trim());
-}
-
-function buildCompactQrUrl(gift, origin, theirName, yourName, message, pin) {
-  const occasionCode = QR_OCCASION_CODES[gift.occasion] || QR_OCCASION_CODES.birthday;
-  const themeCode = QR_THEME_CODES[gift.themeId] || QR_THEME_CODES.royal;
-  const payload = `2.${occasionCode}${themeCode}~${encodeQrText(theirName)}~${encodeQrText(yourName)}~${encodeQrText(pin)}~${encodeQrText(message)}`;
-  return `${origin}/open#g=${payload}`;
-}
-
-/**
- * QR links keep only compact text and appearance fields so the code stays easy
- * to scan; the full share link retains media and other custom gift details.
- */
 export function getQrSafeUrl(gift, shareUrls, originOverride) {
-  if (!gift) return '';
+  if (!gift?.id) return '';
   const origin =
     typeof originOverride === 'string'
       ? originOverride
       : typeof window !== 'undefined'
         ? window.location.origin
         : '';
-
-  const qrGift = { ...gift, themeId: gift.themeId || shareUrls?.themeId };
-  const names = [
-    String(qrGift.theirName || 'Someone Special').trim(),
-    String(qrGift.yourName || 'Someone Who Loves You').trim(),
-  ];
-  let message = String(qrGift.message || '').replace(/\s+/g, ' ').trim();
-  let pin = String(qrGift.pin || '').replace(/\D/g, '').slice(0, 6);
-  const buildUrl = () => buildCompactQrUrl(qrGift, origin, names[0], names[1], message, pin);
-
-  while (buildUrl().length > MAX_QR_URL_LENGTH && message.length > 0) {
-    message = Array.from(message).slice(0, -1).join('');
-  }
-  while (buildUrl().length > MAX_QR_URL_LENGTH && (names[0].length > 1 || names[1].length > 1)) {
-    const index = names[0].length >= names[1].length ? 0 : 1;
-    names[index] = Array.from(names[index]).slice(0, -1).join('');
-  }
-  while (buildUrl().length > MAX_QR_URL_LENGTH && pin.length > 0) {
-    pin = pin.slice(0, -1);
-  }
-
-  const url = buildUrl();
-  if (url.length > MAX_QR_URL_LENGTH) return '';
+  const url = `${origin}/?id=${encodeURIComponent(gift.id)}`;
   try {
     QRCode.create(url, { errorCorrectionLevel: 'M' });
     return url;

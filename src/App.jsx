@@ -28,6 +28,7 @@ function extractGiftPayloadFromHash(hash) {
 function parseRoute() {
   const pathname = window.location.pathname || '/';
   const hash = window.location.hash || '';
+  const giftId = new URLSearchParams(window.location.search).get('id');
 
   if (hash.startsWith('#data=') || hash.startsWith('#g=')) {
     const encoded = extractGiftPayloadFromHash(hash);
@@ -47,6 +48,10 @@ function parseRoute() {
       }
     }
     return { view: 'malformed-link' };
+  }
+
+  if (giftId) {
+    return { view: 'reveal-id', giftId };
   }
 
   if (pathname.startsWith('/gift/')) {

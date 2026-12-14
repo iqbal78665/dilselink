@@ -152,7 +152,7 @@ export default function ApologyBuilder({
     if (!file) return;
     setUploadError('');
     try {
-      const url = await compressImageFile(file, 480, 0.65);
+      const url = await compressImageFile(file, 450, 0.65);
       setPhotoUrl(url);
     } catch {
       setUploadError('Could not process that image.');

@@ -185,39 +185,8 @@ export function encodeGiftToHash(gift) {
     })),
   };
 
-  let compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
-  let wasTrimmed = false;
-
-  // Keep URL hash comfortably shareable across WhatsApp & mobile browsers
-  while (compressed.length > 22000 && compact.ph.length > 1) {
-    compact.ph = compact.ph.slice(0, compact.ph.length - 1);
-    if (typeof compact.pi === 'number' && compact.pi >= compact.ph.length) {
-      compact.pi = 0;
-    }
-    wasTrimmed = true;
-    compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
-  }
-
-  if (compressed.length > 22000 && compact.vn) {
-    compact.vn = '';
-    wasTrimmed = true;
-    compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
-  }
-
-  if (compressed.length > 22000 && (String(compact.tp).startsWith('data:') || String(compact.np).startsWith('data:'))) {
-    if (String(compact.tp).startsWith('data:')) compact.tp = '';
-    if (String(compact.np).startsWith('data:')) compact.np = '';
-    wasTrimmed = true;
-    compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
-  }
-
-  if (compressed.length > 22000 && compact.ph.length > 0 && String(compact.ph[0]?.u).startsWith('data:')) {
-    compact.ph = [];
-    wasTrimmed = true;
-    compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
-  }
-
-  encodeGiftToHash.lastTrimmed = wasTrimmed;
+  const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
+  encodeGiftToHash.lastTrimmed = false;
   return compressed;
 }
 
@@ -357,7 +326,7 @@ export function buildShareUrls(gift) {
   };
 }
 
-export function compressImageFile(file, maxWidth = 480, quality = 0.65) {
+export function compressImageFile(file, maxWidth = 450, quality = 0.65) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Could not read selected file.'));

@@ -182,7 +182,7 @@ export default function ProposalBuilder({
       const slotsLeft = Math.max(0, 4 - photos.length);
       const compressed = await Promise.all(
         files.slice(0, slotsLeft || 4).map(async (file) => ({
-          url: await compressImageFile(file, 480, 0.65),
+          url: await compressImageFile(file, 450, 0.65),
           caption: file.name.replace(/\.[^/.]+$/, '').slice(0, 32) || 'Us',
         }))
       );
